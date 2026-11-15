@@ -1,0 +1,29 @@
+measurement_id,patient_id,report_id,source_file,page_number,report_date,lab_name,raw_test_name,raw_value,raw_unit,raw_reference_range,raw_flag,canonical_test,canonical_value,canonical_unit,ref_low,ref_high,status,confidence,needs_review
+M0001,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,Hemoglobin,13.1,g/dL,12.0 - 15.5,,Hemoglobin,13.1,g/dL,12.0,15.5,normal,0.98,false
+M0010,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,Hb,128,g/L,120-155,,Hemoglobin,12.8,g/dL,12.0,15.5,normal,0.98,false
+M0019,P001,R003,lab_c_2025-02-20.pdf,1,2025-02-20,Summit Health Labs,Hemoglobin,13.4,g/dL,12.0 - 15.5,Normal,Hemoglobin,13.4,g/dL,12.0,15.5,normal,0.98,false
+M0002,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,"Glucose, Fasting",98,mg/dL,70 - 99,,Fasting Glucose,98.0,mg/dL,70.0,99.0,normal,0.98,false
+M0011,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,Glucose (fasting),5.4,mmol/L,3.9-5.5,,Fasting Glucose,97.29,mg/dL,70.26,99.09,normal,0.98,false
+M0020,P001,R003,lab_c_2025-02-20.pdf,1,2025-02-20,Summit Health Labs,Fasting Glucose,101,mg/dL,70 - 99,HIGH,Fasting Glucose,101.0,mg/dL,70.0,99.0,high,0.98,false
+M0004,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,Total Cholesterol,214,mg/dL,<200,H,Total Cholesterol,214.0,mg/dL,,200.0,high,0.98,false
+M0013,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,"Cholesterol, Total",5.3,mmol/L,<5.2,H,Total Cholesterol,204.95,mg/dL,,201.08,high,0.98,false
+M0023,P001,R003,lab_c_2025-02-20.pdf,2,2025-02-20,Summit Health Labs,Cholesterol (Total),198,mg/dL,<200,Normal,Total Cholesterol,198.0,mg/dL,,200.0,normal,0.98,false
+M0005,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,LDL Cholesterol,138,mg/dL,<100,H,LDL Cholesterol,138.0,mg/dL,,100.0,high,0.98,false
+M0014,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,LDL-C,3.3,mmol/L,<2.6,H,LDL Cholesterol,127.61,mg/dL,,100.54,high,0.98,false
+M0024,P001,R003,lab_c_2025-02-20.pdf,2,2025-02-20,Summit Health Labs,LDL Cholesterol (calc),112,mg/dL,<100,HIGH,LDL Cholesterol,112.0,mg/dL,,100.0,high,0.98,false
+M0006,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,HDL Cholesterol,52,mg/dL,>40,,HDL Cholesterol,52.0,mg/dL,40.0,,normal,0.98,false
+M0015,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,HDL-C,1.4,mmol/L,>1.0,,HDL Cholesterol,54.14,mg/dL,38.67,,normal,0.98,false
+M0025,P001,R003,lab_c_2025-02-20.pdf,2,2025-02-20,Summit Health Labs,HDL Cholesterol,55,mg/dL,>40,Normal,HDL Cholesterol,55.0,mg/dL,40.0,,normal,0.98,false
+M0007,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,Triglycerides,120,mg/dL,<150,,Triglycerides,120.0,mg/dL,,150.0,normal,0.98,false
+M0016,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,Triglycerides,1.4,mmol/L,<1.7,,Triglycerides,124.0,mg/dL,,150.57,normal,0.98,false
+M0026,P001,R003,lab_c_2025-02-20.pdf,2,2025-02-20,Summit Health Labs,Triglycerides,105,mg/dL,<150,Normal,Triglycerides,105.0,mg/dL,,150.0,normal,0.98,false
+M0008,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,"Vitamin D, 25-OH",22,ng/mL,30 - 100,L,Vitamin D (25-OH),22.0,ng/mL,30.0,100.0,low,0.98,false
+M0017,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,25-Hydroxy Vitamin D,58,nmol/L,75-250,L,Vitamin D (25-OH),23.23,ng/mL,30.05,100.15,low,0.98,false
+M0028,P001,R003,lab_c_2025-02-20.pdf,2,2025-02-20,Summit Health Labs,Vitamin D (25-Hydroxy),31,ng/mL,30 - 100,Normal,Vitamin D (25-OH),31.0,ng/mL,30.0,100.0,normal,0.98,false
+M0003,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,Creatinine,0.9,mg/dL,0.6 - 1.1,,Creatinine,0.9,mg/dL,0.6,1.1,normal,0.98,false
+M0012,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,Creatinine,82,umol/L,53-97,,Creatinine,0.93,mg/dL,0.6,1.1,normal,0.98,false
+M0021,P001,R003,lab_c_2025-02-20.pdf,1,2025-02-20,Summit Health Labs,Creatinine,0.9,mg/dL,0.6 - 1.1,Normal,Creatinine,0.9,mg/dL,0.6,1.1,normal,0.98,false
+M0009,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,TSH,2.1,mIU/L,0.4 - 4.0,,TSH,2.1,mIU/L,0.4,4.0,normal,0.98,false
+M0018,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,TSH,2.6,mIU/L,0.4-4.0,,TSH,2.6,mIU/L,0.4,4.0,normal,0.98,false
+M0027,P001,R003,lab_c_2025-02-20.pdf,2,2025-02-20,Summit Health Labs,TSH,2.4,mIU/L,0.4 - 4.0,Normal,TSH,2.4,mIU/L,0.4,4.0,normal,0.98,false
+M0022,P001,R003,lab_c_2025-02-20.pdf,1,2025-02-20,Summit Health Labs,Hemoglobin A1c,5.6,%,<5.7,Normal,HbA1c,5.6,%,,5.7,normal,0.98,false

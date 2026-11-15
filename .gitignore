@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# private real reports
+data/raw_pdfs/private/
+
+# generated results (rebuilt by running the program)
+data/raw_text/*
+data/interim/*
+data/processed/*
+database/*.db
+
+# keep the empty folders in the repo
+!**/.gitkeep

@@ -1,0 +1,6 @@
+measurement_id,patient_id,report_id,source_file,page_number,report_date,lab_name,raw_test_name,raw_value,raw_unit,raw_reference_range,raw_flag,canonical_test,canonical_value,canonical_unit,ref_low,ref_high,status,confidence,needs_review
+M0001,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,Hemoglobin,13.1,g/dL,12.0 - 15.5,,Hemoglobin,13.1,g/dL,12.0,15.5,normal,0.98,false
+M0010,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,Hb,128,g/L,120-155,,Hemoglobin,12.8,g/dL,12.0,15.5,normal,0.98,false
+M0019,P001,R003,lab_c_2025-02-20.pdf,1,2025-02-20,Summit Health Labs,Hemoglobin,13.4,g/dL,12.0 - 15.5,Normal,Hemoglobin,13.4,g/dL,12.0,15.5,normal,0.98,false
+M0002,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,"Glucose, Fasting",98,mg/dL,70 - 99,,Fasting Glucose,98.0,mg/dL,70.0,99.0,normal,0.98,false
+M0011,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,Glucose (fasting),5.4,mmol/L,3.9-5.5,,Fasting Glucose,97.29,mg/dL,70.26,99.09,normal,0.98,false

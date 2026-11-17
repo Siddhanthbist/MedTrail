@@ -1,16 +1,28 @@
+# Python environment and cache
 .venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 
-# private real reports
+# Private real health reports
 data/raw_pdfs/private/
 
-# generated results (rebuilt by running the program)
+# Generated extraction results
 data/raw_text/*
 data/interim/*
 data/processed/*
 database/*.db
 
-# keep the empty folders in the repo
+# Keep empty folders
 !**/.gitkeep
+
+# Report-only files
+figures/
+scripts/make_figures.py
+scripts/sample_reports/
+
+# Ignore report-only CSV files
+scripts/*.csv
+
+# Keep the synthetic extraction ground truth
+!scripts/ground_truth_measurements.csv

@@ -32,9 +32,7 @@ os.makedirs(PDF_DIR, exist_ok=True)
 PATIENT = {"patient_id": "P001", "name": "Jordan Sample",
            "dob": "1990-04-12", "sex": "F"}
 
-# ---------------------------------------------------------------------------
 # Canonical test dictionary: canonical name -> (canonical unit, {unit: factor to canonical})
-# ---------------------------------------------------------------------------
 CANON = {
     "Hemoglobin": ("g/dL", {"g/dL": 1.0, "g/L": 0.1}),
     "Fasting Glucose": ("mg/dL", {"mg/dL": 1.0, "mmol/L": 18.016}),
@@ -63,9 +61,8 @@ SYNONYMS = {
 }
 NAME_TO_CANON = {s.lower(): c for c, ss in SYNONYMS.items() for s in ss}
 
-# ---------------------------------------------------------------------------
 # Report content: (section, raw name, value, unit, range string, page)
-# ---------------------------------------------------------------------------
+
 REPORTS = [
     {"id": "R001", "file": "lab_a_2021-03-15.pdf", "lab": "Northside Diagnostics",
      "date": "2021-03-15", "layout": "A", "rows": [
@@ -104,9 +101,7 @@ REPORTS = [
 ]
 
 
-# ---------------------------------------------------------------------------
 # Helpers
-# ---------------------------------------------------------------------------
 def parse_range(text):
     """Return (low, high) from strings like '12.0 - 15.5', '<200', '>40'."""
     t = text.replace("\u2013", "-").strip()
@@ -167,9 +162,7 @@ def demographics(rep, style="grid"):
     return t
 
 
-# ---------------------------------------------------------------------------
 # Layout A: gridded table, US units
-# ---------------------------------------------------------------------------
 def build_a(rep, path):
     doc = SimpleDocTemplate(path, pagesize=letter, leftMargin=0.75 * inch,
                             rightMargin=0.75 * inch, topMargin=0.7 * inch, bottomMargin=0.8 * inch)
@@ -202,9 +195,7 @@ def build_a(rep, path):
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
 
 
-# ---------------------------------------------------------------------------
 # Layout B: no grid lines, SI units, abbreviated names
-# ---------------------------------------------------------------------------
 def build_b(rep, path):
     doc = SimpleDocTemplate(path, pagesize=letter, leftMargin=0.75 * inch,
                             rightMargin=0.75 * inch, topMargin=0.7 * inch, bottomMargin=0.8 * inch)
@@ -236,9 +227,7 @@ def build_b(rep, path):
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
 
 
-# ---------------------------------------------------------------------------
 # Layout C: units inside the value, horizontal rules, spans two pages
-# ---------------------------------------------------------------------------
 def build_c(rep, path):
     doc = SimpleDocTemplate(path, pagesize=letter, leftMargin=0.75 * inch,
                             rightMargin=0.75 * inch, topMargin=0.7 * inch, bottomMargin=0.8 * inch)
@@ -275,9 +264,7 @@ def build_c(rep, path):
 BUILDERS = {"A": build_a, "B": build_b, "C": build_c}
 
 
-# ---------------------------------------------------------------------------
 # Ground truth
-# ---------------------------------------------------------------------------
 FIELDS = ["measurement_id", "patient_id", "report_id", "source_file", "page_number",
           "report_date", "lab_name", "raw_test_name", "raw_value", "raw_unit",
           "raw_reference_range", "raw_flag", "canonical_test", "canonical_value",

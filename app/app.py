@@ -7,15 +7,28 @@ from pathlib import Path
 import streamlit as st
 import pandas as pd
 
-# PROJECT ROOT — must be configured before importing src
+# PROJECT ROOT
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-# Project module imports — now Python can find src
+# Project module imports
 from src.normalization.name_matcher import match_test_name
 from src.normalization.unit_normalizer import normalize_unit
+
+from src.database.load_data import (
+    save_report_data,
+    load_dashboard_stats,
+    load_all_measurements,
+    load_patient_trends
+)
+from src.review.review import (
+    get_review_queue,
+    count_needing_review,
+    approve_measurement,
+    correct_measurement
+)
 
 
 
@@ -60,7 +73,7 @@ st.sidebar.caption("Your Health, Through the Years")
 
 page = st.sidebar.radio(
     "Navigation",
-    ["Dashboard", "Upload Reports", "Measurements", "Health Trends"]
+    ["Dashboard", "Upload Reports", "Measurements", "Health Trends","Review"]
 )
 
 st.sidebar.divider()
@@ -80,9 +93,64 @@ def load_data():
 df = load_data()
 
 
+
 # DASHBOARD
 
 if page == "Dashboard":
+
+    st.title("Your Health, Through the Years.")
+
+    st.markdown(
+        '<p class="subtitle">Explore your health measurements '
+        'and track changes over time.</p>',
+        unsafe_allow_html=True
+    )
+
+    # Load dashboard data from SQLite
+    stats = load_dashboard_stats()
+    dashboard_df = load_all_measurements()
+
+    if not dashboard_df.empty:
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric("Reports Processed", stats["reports"])
+        col2.metric("Measurements", stats["measurements"])
+        col3.metric("Unique Tests", stats["unique_tests"])
+
+        st.divider()
+
+        st.subheader("Recent Measurements")
+
+        recent_df = dashboard_df.copy()
+
+        if "report_date" in recent_df.columns:
+            recent_df["report_date"] = pd.to_datetime(
+                recent_df["report_date"], errors="coerce"
+            )
+            recent_df = recent_df.sort_values(
+                "report_date", ascending=False
+            )
+
+        display_columns = [
+            "source_file",
+            "page_number",
+            "raw_test_name",
+            "raw_value",
+            "raw_unit",
+            "raw_reference_range",
+            "raw_flag"
+        ]
+
+        st.dataframe(
+            recent_df[display_columns].head(10),
+            use_container_width=True,
+            hide_index=True
+        )
+
+    else:
+        st.info("No measurements have been uploaded yet.")
+
 
     st.title("Your Health, Through the Years.")
 
@@ -148,11 +216,13 @@ elif page == "Upload Reports":
         if st.button("Process Reports", type="primary"):
 
             all_results = []
+            save_results = []
 
             progress = st.progress(0)
             status = st.empty()
 
             for file_index, uploaded_file in enumerate(uploaded_files):
+                file_results = []
 
                 status.write(f"Processing {uploaded_file.name}...")
 
@@ -230,11 +300,36 @@ elif page == "Upload Reports":
                         record["source_file"] = uploaded_file.name
 
                         all_results.append(record)
+                        file_results.append(record)
+
+                    # Save this PDF and its measurements to SQLite
+                    if file_results:
+                        result = save_report_data(
+                            file_results,
+                            uploaded_file.name,
+                            is_synthetic=True
+                        )
+                        save_results.append(result)
+
+                        if result["status"] == "success":
+                            st.success(
+                                f"{uploaded_file.name}: "
+                                f"{result['measurements_saved']} measurements saved to database."
+                            )
+                        elif result["status"] == "duplicate":
+                            st.warning(
+                                f"{uploaded_file.name} has already been uploaded. "
+                                "No duplicate records were saved."
+                            )
+                    else:
+                        st.warning(
+                            f"No measurements were found in {uploaded_file.name}."
+                        )
 
                 except Exception as error:
 
                     st.error(
-                        f"Could not process {uploaded_file.name}: {error}"
+                        f"Could not process or save {uploaded_file.name}: {error}"
                     )
 
                 finally:
@@ -246,6 +341,18 @@ elif page == "Upload Reports":
                 )
 
             status.success("Processing finished!")
+
+            if save_results:
+                successful = sum(
+                    result["status"] == "success" for result in save_results
+                )
+                duplicates = sum(
+                    result["status"] == "duplicate" for result in save_results
+                )
+                st.info(
+                    f"Database summary: {successful} new report(s) saved, "
+                    f"{duplicates} duplicate report(s) skipped."
+                )
 
             if all_results:
 
@@ -292,16 +399,20 @@ elif page == "Upload Reports":
         )
 
 
+
 # MEASUREMENTS
 
 elif page == "Measurements":
 
     st.title("Explore Measurements")
 
-    if not df.empty:
+    # Load records from SQLite
+    measurements_df = load_all_measurements()
+
+    if not measurements_df.empty:
 
         test_names = sorted(
-            df["raw_test_name"].dropna().unique()
+            measurements_df["raw_test_name"].dropna().unique()
         )
 
         selected_test = st.selectbox(
@@ -309,7 +420,7 @@ elif page == "Measurements":
             ["All"] + test_names
         )
 
-        filtered_df = df.copy()
+        filtered_df = measurements_df.copy()
 
         if selected_test != "All":
 
@@ -332,95 +443,27 @@ elif page == "Measurements":
         st.warning("No measurements available.")
 
 
+
+
 # HEALTH TRENDS
 
 elif page == "Health Trends":
 
     st.title("Health Trends")
 
-    if not df.empty:
+    # Load historical measurements from SQLite
+    trend_df = load_patient_trends()
 
-        trend_df = df.copy()
+    if not trend_df.empty:
 
-        # Extract report dates from filenames
-
-        def extract_report_date(filename):
-
-            match = re.search(
-                r"\d{4}-\d{2}-\d{2}",
-                str(filename)
-            )
-
-            if match:
-                return pd.to_datetime(
-                    match.group(),
-                    errors="coerce"
-                )
-
-            return pd.NaT
-
-        trend_df["report_date"] = trend_df["source_file"].apply(
-            extract_report_date
-        )
-
-        # Normalize test names and measurement values
-
-        canonical_tests = []
-        canonical_values = []
-        canonical_units = []
-
-        for _, record in trend_df.iterrows():
-
-            name_result = match_test_name(
-                record["raw_test_name"]
-            )
-
-            canonical_test = name_result.get("canonical_test")
-
-            canonical_tests.append(canonical_test)
-
-            if canonical_test:
-
-                unit_result = normalize_unit(
-                    canonical_test,
-                    record["raw_value"],
-                    record["raw_unit"]
-                )
-
-                canonical_values.append(
-                    unit_result.get("canonical_value")
-                )
-
-                canonical_units.append(
-                    unit_result.get("canonical_unit")
-                )
-
-            else:
-
-                canonical_values.append(None)
-                canonical_units.append(None)
-
-        trend_df["canonical_test"] = canonical_tests
-
-        trend_df["canonical_value"] = pd.to_numeric(
-            pd.Series(
-                canonical_values,
-                index=trend_df.index
-            ),
-            errors="coerce"
-        )
-
-        trend_df["canonical_unit"] = canonical_units
-
-        # Keep records with valid dates and normalized values
-
+        # Keep records with valid normalized values and dates
         trend_df = trend_df.dropna(
             subset=[
                 "report_date",
                 "canonical_test",
                 "canonical_value"
             ]
-        )
+        ).copy()
 
         if not trend_df.empty:
 
@@ -442,7 +485,6 @@ elif page == "Health Trends":
             )
 
             # Check whether units are consistent
-
             units = selected_df[
                 "canonical_unit"
             ].dropna().unique()
@@ -462,7 +504,6 @@ elif page == "Health Trends":
                 ].copy()
 
                 # Historical trend chart
-
                 st.line_chart(
                     chart_df,
                     x="report_date",
@@ -515,3 +556,138 @@ elif page == "Health Trends":
     else:
 
         st.warning("No measurements available.")
+
+
+# REVIEW
+
+elif page == "Review":
+
+    st.title("Review Measurements")
+
+    st.write(
+        "Check measurements that need manual verification. "
+        "Original PDF values will never be changed."
+    )
+
+    # Load measurements requiring review
+    review_df = get_review_queue()
+    pending_count = count_needing_review()
+
+    st.metric("Measurements Pending Review", pending_count)
+
+    if not review_df.empty:
+
+        st.subheader("Measurements Requiring Attention")
+
+        st.dataframe(
+            review_df,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.divider()
+
+        st.subheader("Review a Measurement")
+
+        selected_id = st.selectbox(
+            "Select Measurement ID",
+            review_df["measurement_id"].tolist()
+        )
+
+        selected_row = review_df[
+            review_df["measurement_id"] == selected_id
+        ].iloc[0]
+
+        st.write("Original PDF information")
+
+        st.write(
+            f"**Test:** {selected_row['raw_test_name']}"
+        )
+        st.write(
+            f"**Original value:** "
+            f"{selected_row['raw_value']} {selected_row['raw_unit']}"
+        )
+
+        st.divider()
+
+        st.write("Choose an action")
+
+        action = st.radio(
+            "Review action",
+            ["Approve as correct", "Correct measurement"],
+            horizontal=True
+        )
+
+        if action == "Approve as correct":
+
+            if st.button("Approve Measurement"):
+
+                try:
+                    approve_measurement(int(selected_id))
+
+                    st.success("Measurement approved successfully.")
+
+                    st.rerun()
+
+                except Exception as error:
+
+                    st.error(f"Could not approve measurement: {error}")
+
+        else:
+
+            with st.form("correct_measurement_form"):
+
+                canonical_test = st.text_input(
+                    "Standardized Test Name",
+                    value=str(selected_row["canonical_test"] or "")
+                )
+
+                current_value = selected_row["canonical_value"]
+
+                canonical_value = st.number_input(
+                    "Standardized Value",
+                    value=(
+                        float(current_value)
+                        if pd.notna(current_value)
+                        else 0.0
+                    )
+                )
+
+                canonical_unit = st.text_input(
+                    "Standardized Unit",
+                    value=str(selected_row["canonical_unit"] or "")
+                )
+
+                submitted = st.form_submit_button(
+                    "Save Correction"
+                )
+
+                if submitted:
+
+                    try:
+
+                        correct_measurement(
+                            measurement_id=int(selected_id),
+                            canonical_test=canonical_test,
+                            canonical_value=canonical_value,
+                            canonical_unit=canonical_unit
+                        )
+
+                        st.success(
+                            "Measurement corrected successfully."
+                        )
+
+                        st.rerun()
+
+                    except Exception as error:
+
+                        st.error(
+                            f"Could not correct measurement: {error}"
+                        )
+
+    else:
+
+        st.success(
+            "All measurements have been reviewed. "
+            "There are no pending items."
+        )

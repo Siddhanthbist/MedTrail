@@ -264,3 +264,8 @@ def get_unit_conversion(conn: sqlite3.Connection, canonical_test: str,
         "SELECT * FROM unit_conversions WHERE canonical_test = ? AND from_unit = ?",
         (canonical_test, from_unit),
     ).fetchone()
+
+
+def delete_report(conn: sqlite3.Connection, report_id: int) -> None:
+    with conn:
+        conn.execute("DELETE FROM reports WHERE report_id = ?", (report_id,))

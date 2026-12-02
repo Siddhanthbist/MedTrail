@@ -193,3 +193,12 @@ def test_unit_conversions(conn):
     assert row["to_unit"] == "g/dL"
     assert row["factor"] == 0.1
     assert get_unit_conversion(conn, "Hemoglobin", "mmol/L") is None
+
+def test_delete_report_removes_its_measurements(conn):
+    from src.database.database import delete_report
+    pid = make_patient(conn)
+    rid = make_report(conn, pid)
+    insert_measurements(conn, rid, [hb("128", 12.8)])
+    delete_report(conn, rid)
+    assert get_reports(conn) == []
+    assert get_measurements(conn) == []

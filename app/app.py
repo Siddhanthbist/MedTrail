@@ -29,6 +29,7 @@ from src.review.review import (
     approve_measurement,
     correct_measurement
 )
+from src.export.export import get_csv_bytes, get_excel_bytes
 
 
 
@@ -73,7 +74,7 @@ st.sidebar.caption("Your Health, Through the Years")
 
 page = st.sidebar.radio(
     "Navigation",
-    ["Dashboard", "Upload Reports", "Measurements", "Health Trends","Review"]
+    ["Dashboard", "Upload Reports", "Measurements", "Health Trends","Review","Export Data"]
 )
 
 st.sidebar.divider()
@@ -690,4 +691,59 @@ elif page == "Review":
         st.success(
             "All measurements have been reviewed. "
             "There are no pending items."
+        )
+# EXPORT DATA
+
+elif page == "Export Data":
+
+    st.title("Export Your Health Data")
+
+    st.write(
+        "Download your health measurements for personal records "
+        "or further analysis."
+    )
+
+    export_df = load_all_measurements()
+
+    st.metric(
+        "Total Measurements Available",
+        len(export_df)
+    )
+
+    st.divider()
+
+    st.subheader("Download Data")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        st.write("**CSV Export**")
+        st.caption("Download all measurements in CSV format.")
+
+        csv_data = get_csv_bytes()
+
+        st.download_button(
+            label="Download CSV",
+            data=csv_data,
+            file_name="medtrail_measurements.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
+
+    with col2:
+
+        st.write("**Excel Export**")
+        st.caption(
+            "Download Measurements, Summary, and Needs Review sheets."
+        )
+
+        excel_data = get_excel_bytes()
+
+        st.download_button(
+            label="Download Excel",
+            data=excel_data,
+            file_name="medtrail_health_report.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            use_container_width=True
         )

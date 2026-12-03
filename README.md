@@ -1,159 +1,288 @@
 # MedTrail – Your Health Measurements as a Trail Through the Years
 
-MedTrail is a Python application that reads historical health reports in PDF
-format, extracts the medical measurements, standardizes test names and units,
-stores the results in a SQLite database, and shows how each measurement
-changes over time in a Streamlit web app.
+MedTrail is a Python application that extracts health measurements from historical laboratory reports in PDF format, standardizes test names and units, stores the results in a SQLite database, and visualizes changes in measurements over time.
 
-Different laboratories name the same test differently ("Hemoglobin", "Hb") and
-use different units. MedTrail recognizes these as the same test and shows them
-together in one historical trend chart, while keeping the original values and
-source information.
+Different laboratories may use different names and units for the same medical test. MedTrail uses test-name matching and unit normalization to bring these measurements together while preserving the original values and source information.
 
 **Team:** Siddhanth Harish Bist, Aryan Sadanand Sawant
 **Repository:** https://github.com/Siddhanthbist/MedTrail
 
 ## Workflow
 
-Upload PDF → Extract data → Normalize test names and units → Store in SQLite
-→ Analyze historical trends → Display in Streamlit
+Upload PDF → Extract measurements → Normalize test names and units → Store in SQLite → Review uncertain measurements → Analyze historical trends → Export data
 
-## Current status (as of November 18, 2026)
+## Current Project Status
 
-### Completed
+### Completed Features
 
-**PDF extraction and normalization (Siddhanth)**
-- PDF text and table extraction for three synthetic lab report formats
-  (28 measurements, validated against a ground-truth CSV)
-- Test-name matching (RapidFuzz), canonical test names, and unit conversion,
-  with confidence scores and review flags
+**1. PDF Extraction and Normalization**
 
-**Streamlit app (Siddhanth)**
-- Dashboard, Upload Reports, Measurements, and Health Trends pages
-- PDF upload, extraction, and normalization workflow
-- Date-based historical trend charts using normalized values and standardized
-  units (synthetic data from 2021, 2023 and 2025)
+- Extracts measurements from laboratory PDF reports.
+- Supports three different synthetic laboratory report layouts.
+- Identifies test names, values, units, reference ranges, and flags.
+- Uses RapidFuzz for test-name matching.
+- Converts supported units into standardized units.
+- Assigns confidence scores and review flags to uncertain matches.
 
-**Database layer (Aryan)**
-- `Patient`, `Report` and `Measurement` models that keep raw extracted values
-  separate from standardized values
-- SQLite database with five tables (`patients`, `reports`, `measurements`,
-  `test_synonyms`, `unit_conversions`), enforced foreign keys, and parameterized queries
-- Functions to insert and retrieve patients, reports and measurements, with
-  duplicate report detection
+**2. Streamlit Application**
 
-**Testing**
-- 6 extraction tests, 12 normalization tests, 8 model tests and 18 database
-  tests, run with `python -m pytest -v`
+- Dashboard with report and measurement statistics.
+- Upload Reports page for uploading and processing PDF files.
+- Measurements page for viewing extracted and standardized records.
+- Health Trends page for visualizing historical measurements.
+- Review page for manually approving or correcting uncertain measurements.
+- Export Data page for downloading CSV and Excel files.
 
-**Planning and data**
-- Project proposal, abstract, team charter, data and module exploration reports
-- Synthetic dataset with a 28-row ground-truth CSV; real reports kept private
-  and excluded from Git
+**3. Database Integration**
 
-### In progress / not yet complete
-- Loading extracted records into the database from the app (`load_data.py`)
-- Database-backed historical analytics (`trends.py`) and analytics tests
-- Review/correction page and CSV export
-- OCR for scanned PDFs (stretch goal)
+- SQLite database with five tables:
+  - `patients`
+  - `reports`
+  - `measurements`
+  - `test_synonyms`
+  - `unit_conversions`
+- Patient, Report, and Measurement models.
+- Database-backed report and measurement loading.
+- Duplicate report detection.
+- Foreign-key constraints and parameterized queries.
+- Original PDF values are stored separately from standardized values.
 
-## Project structure
+**4. Manual Review**
 
+- Automatically identifies measurements that require verification.
+- Displays pending measurements in a review queue.
+- Allows users to approve or correct standardized measurements.
+- Preserves original extracted values when corrections are made.
+
+**5. Data Export**
+
+- CSV export containing all measurement records.
+- Excel export containing three worksheets:
+  - Measurements
+  - Summary
+  - Needs review
+- Includes both raw and standardized measurement information.
+- Includes basic spreadsheet formula-injection protection.
+
+**6. Testing**
+
+- 100 automated tests passed using `python -m pytest -v`.
+- Tests cover extraction, normalization, database operations, data loading, analytics, review functionality, and exports.
+
+### Currently Planned Improvements
+
+- Expand the synthetic laboratory dataset with additional reports and measurement records.
+- Improve validation of extraction results against ground-truth data.
+- Improve report-date extraction and metadata handling.
+- Add OCR support for scanned laboratory reports (future enhancement).
+- Complete final end-to-end testing and documentation.
+
+## Project Structure
+
+```text
+MedTrail/
+│
+├── app/
+│   └── app.py
+│
+├── src/
+│   ├── extraction/
+│   │   ├── pdf_extractor.py
+│   │   └── table_extractor.py
+│   │
+│   ├── normalization/
+│   │   ├── name_matcher.py
+│   │   └── unit_normalizer.py
+│   │
+│   ├── database/
+│   │   ├── database.py
+│   │   ├── load_data.py
+│   │   ├── patient.py
+│   │   ├── report.py
+│   │   └── measurement.py
+│   │
+│   ├── analytics/
+│   │   └── trends.py
+│   │
+│   ├── review/
+│   │   └── review.py
+│   │
+│   └── export/
+│       └── export.py
+│
+├── data/
+│   ├── raw_pdfs/
+│   │   ├── private/
+│   │   └── synthetic/
+│   ├── raw_text/
+│   ├── interim/
+│   └── processed/
+│
+├── database/
+│   └── health_reports.db
+│
+├── tests/
+│   ├── test_analytics.py
+│   ├── test_database.py
+│   ├── test_export.py
+│   ├── test_extraction.py
+│   ├── test_load_data.py
+│   ├── test_models.py
+│   ├── test_normalization.py
+│   └── test_review.py
+│
+├── requirements.txt
+└── README.md
 ```
-src/
-  extraction/       PDF text and table extraction
-  normalization/    test-name matching and unit conversion
-  database/         models, SQLite schema and queries, data loading
-  analytics/        historical trend calculations
-  visualization/    charts
-app/                Streamlit application
-tests/              automated tests
-data/               input PDFs and generated data (private files are not committed)
-database/           SQLite database file (created automatically, not committed)
-docs/               documentation
-```
+
+The database file is generated automatically and should not be committed to GitHub. Private medical reports must also remain excluded from version control.
 
 ## Setup
 
-Requires Python 3.10 or newer.
+**Requirements:** Python 3.10 or newer.
 
-```
+Clone the repository:
+
+```bash
 git clone https://github.com/Siddhanthbist/MedTrail.git
 cd MedTrail
+```
+
+Create a virtual environment:
+
+**Windows PowerShell**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+
+```bash
 python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate.bat
-pip install -r requirements.txt
+source .venv/bin/activate
 ```
 
-## How to run
+Install dependencies:
 
-Run all commands from the project root (the `MedTrail` folder) with the
-virtual environment active. The prompt should start with `(.venv)`.
-
-### Run the Streamlit app
-
-```
-streamlit run app/app.py
+```bash
+python -m pip install -r requirements.txt
 ```
 
-The app opens in your browser at http://localhost:8501. Press `Ctrl+C` in the
-terminal to stop it. If you get `No module named 'src'`, run
-`python -m streamlit run app/app.py` from the project root.
+## Running the Application
 
-To try it, open the Upload Reports page and upload one of the synthetic reports
-from `data/raw_pdfs/synthetic/`. Then open the Measurements or Health Trends page.
+Run the following command from the project root with the virtual environment activated:
 
-### Run the tests
-
-```
-python -m pytest -v                          # all tests
-python -m pytest tests/test_database.py -v   # one test file
+```bash
+python -m streamlit run app/app.py
 ```
 
-### Try the database directly
+The application will open in your browser at:
 
-```
-python -c "
-from src.database.database import connect, insert_patient, get_reports
-from src.database.patient import Patient
-with connect('/tmp/try.db') as conn:
-    print(insert_patient(conn, Patient(display_name='Test Person')))
-    print(get_reports(conn))
-"
+```text
+http://localhost:8501
 ```
 
-This should print `1` and `[]`. To look inside the real database after the app
-has saved data:
+To stop the application, press `Ctrl+C` in the terminal.
 
+## Using MedTrail
+
+1. Open the **Upload Reports** page.
+2. Upload one or more laboratory PDF reports.
+3. Click **Process Reports**.
+4. View extracted measurements in the **Measurements** page.
+5. Explore historical measurement charts in **Health Trends**.
+6. Open **Review** to verify uncertain measurements.
+7. Use **Export Data** to download CSV or Excel files.
+
+The Excel export includes separate worksheets for measurements, summaries, and records requiring review.
+
+## Running Tests
+
+Run the complete test suite:
+
+```bash
+python -m pytest -v
 ```
-sqlite3 database/health_reports.db ".tables"
-sqlite3 database/health_reports.db "SELECT * FROM patients;"
+
+Run an individual test module:
+
+```bash
+python -m pytest tests/test_database.py -v
+python -m pytest tests/test_extraction.py -v
+python -m pytest tests/test_normalization.py -v
+python -m pytest tests/test_review.py -v
+python -m pytest tests/test_export.py -v
 ```
 
-## Data and privacy
-
-- `data/raw_pdfs/synthetic/` has three fictional reports for a fictional
-  patient, "Jordan Sample", plus a ground-truth CSV of 28 expected measurements.
-- Real reports used during development are private, are kept in
-  `data/raw_pdfs/private/`, and are excluded from Git. They are not included
-  in the repository or the submission.
-- The database file is created automatically on first run and is not committed.
+The current project test suite contains 100 tests, all of which passed in the latest recorded test run.
 
 ## Database
 
-The database is stored in `database/health_reports.db`. It is created
-automatically on first run and is not committed to Git.
+MedTrail uses SQLite to store patient information, reports, measurements, synonyms, and unit conversions.
 
-Tables: `patients`, `reports`, `measurements`, `test_synonyms`,
-`unit_conversions`.
+The default database location is:
 
-- Raw values from the PDF are kept separate from standardized values.
-- Foreign keys are enforced, and all queries are parameterized.
-- The same report file cannot be added twice for one patient.
-- Code: `src/database/` (`patient.py`, `report.py`, `measurement.py`,
-  `database.py`). Tests: `tests/test_models.py`, `tests/test_database.py`.
+```text
+database/health_reports.db
+```
 
-## Technologies
+The database is initialized automatically when required.
 
-Python, PyMuPDF, pdfplumber, pandas, RapidFuzz, SQLite, Streamlit, Plotly,
-pytest.
+Important database features:
+
+- Original extracted values and standardized values are stored separately.
+- Foreign-key relationships maintain data consistency.
+- Duplicate reports are prevented for the same patient.
+- Queries use parameterized statements.
+- Measurements can be retrieved by patient and standardized test name.
+
+## Synthetic Data and Validation
+
+The initial synthetic dataset contains three fictional laboratory reports:
+
+- Lab A – March 15, 2021
+- Lab B – June 2, 2023
+- Lab C – February 20, 2025
+
+These reports contain 28 measurement records and use different laboratory layouts, test names, and units.
+
+A ground-truth CSV is used to validate the extraction and normalization results.
+
+Additional synthetic reports are planned to expand the dataset and improve testing of historical trends, unknown test detection, and manual review.
+
+All synthetic reports use fictional patient information and fictional laboratory data.
+
+## Data Privacy
+
+- Real laboratory reports used during development are private.
+- Private reports are stored locally and excluded from Git.
+- Synthetic reports are used for demonstrations and testing.
+- The SQLite database is generated locally and is not committed to the repository.
+- No real patient information should be included in the public project repository.
+
+## Technologies Used
+
+- Python
+- Streamlit
+- PyMuPDF
+- pdfplumber
+- pandas
+- NumPy
+- RapidFuzz
+- SQLite
+- SQLAlchemy
+- Plotly
+- OpenPyXL
+- ReportLab
+- pytest
+
+## Future Improvements
+
+- Support additional laboratory PDF formats.
+- Improve extraction accuracy for complex tables.
+- Add OCR for scanned reports.
+- Expand historical datasets for better trend visualization.
+- Improve validation using larger synthetic datasets.
+- Add further analytics and reporting features.

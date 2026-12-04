@@ -5,6 +5,7 @@ from pathlib import Path
 import pdfplumber
 import pandas as pd
 
+
 # PROJECT DIRECTORIES
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -13,7 +14,7 @@ SYNTHETIC_DIR = PROJECT_ROOT / "data" / "raw_pdfs" / "synthetic"
 OUTPUT_DIR = PROJECT_ROOT / "data" / "interim"
 
 
-# MEASUREMENT PATTERN
+# EXISTING SYNTHETIC REPORT PATTERN
 
 MEASUREMENT_PATTERN = re.compile(
     r"^(?P<test_name>.+?)\s+"
@@ -28,18 +29,39 @@ MEASUREMENT_PATTERN = re.compile(
 )
 
 
+# REAL LAB REPORT PATTERN
+
+REAL_MEASUREMENT_PATTERN = re.compile(
+    r"^(?P<test_name>.+?)\s+"
+    r"(?P<value>[+-]?\d+(?:,\d{3})*(?:\.\d+)?)"
+    r"\s*(?P<flag>[#*])?\s*"
+    r"(?P<unit>"
+    r"[A-Za-zµμ%][A-Za-zµμ0-9./]*"
+    r"|/[A-Za-zµμ0-9./]+"
+    r")?\s*"
+    r"(?P<reference>"
+    r"\[[^\]]*\d[^\]]*\]"
+    r"|\(\s*[<>]?\s*\d+(?:\.\d+)?"
+    r"\s*[-–—]\s*\d+(?:\.\d+)?\s*\)"
+    r"|[<>]\s*\d+(?:\.\d+)?"
+    r")"
+    r".*$",
+    re.IGNORECASE
+)
+
+
 # EXTRACT MEASUREMENTS FROM ONE PDF
 
 def extract_measurements(pdf_path):
     """
-    Extract structured health measurements from a PDF.
+    Extract numerical health measurements from a PDF.
 
     Supports:
-    - Lab A: Grid-style report
-    - Lab B: Borderless SI-unit report
-    - Lab C: Two-page report
-
-    Returns a list of dictionaries.
+    - Existing synthetic reports
+    - Real laboratory reports
+    - Method names in test descriptions
+    - Optional flags
+    - Different reference range formats
     """
 
     extracted_records = []
@@ -57,20 +79,69 @@ def extract_measurements(pdf_path):
 
                 line = line.strip()
 
+                if not line:
+                    continue
+
+                # First try the existing synthetic format
+
                 match = MEASUREMENT_PATTERN.match(line)
+
+                if match:
+
+                    data = match.groupdict()
+
+                    extracted_records.append({
+                        "source_file": Path(pdf_path).name,
+                        "page_number": page_number,
+                        "raw_test_name": data["test_name"].strip(),
+                        "raw_value": float(data["value"]),
+                        "raw_unit": data["unit"],
+                        "raw_reference_range": data["reference"].strip(),
+                        "raw_flag": data["flag"] or ""
+                    })
+
+                    continue
+
+                # Try the real laboratory report format
+
+                match = REAL_MEASUREMENT_PATTERN.match(line)
 
                 if not match:
                     continue
 
                 data = match.groupdict()
 
+                reference = data["reference"].strip()
+                unit = (data["unit"] or "").strip()
+
+                # Skip educational age thresholds
+
+                if reference.startswith(("<", ">")) and unit.lower() in {
+                    "year", "years", "yr", "yrs"
+                }:
+                    continue
+
+                test_name = data["test_name"].strip()
+
+                # Preserve method names and original test descriptions
+
+                value = data["value"].replace(",", "")
+
+                # Remove surrounding reference brackets
+
+                if reference.startswith("[") and reference.endswith("]"):
+                    reference = reference[1:-1].strip()
+
+                elif reference.startswith("(") and reference.endswith(")"):
+                    reference = reference[1:-1].strip()
+
                 extracted_records.append({
                     "source_file": Path(pdf_path).name,
                     "page_number": page_number,
-                    "raw_test_name": data["test_name"].strip(),
-                    "raw_value": float(data["value"]),
-                    "raw_unit": data["unit"],
-                    "raw_reference_range": data["reference"].strip(),
+                    "raw_test_name": test_name,
+                    "raw_value": float(value),
+                    "raw_unit": unit,
+                    "raw_reference_range": reference,
                     "raw_flag": data["flag"] or ""
                 })
 
@@ -138,7 +209,7 @@ def main():
 
     df = save_records(records, output_file)
 
-    print("EXTRACTION SUMMARY")
+    print("\nEXTRACTION SUMMARY")
 
     print("\nMeasurements by report:")
 

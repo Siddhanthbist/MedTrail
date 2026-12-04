@@ -1,0 +1,242 @@
+
+/* Main application */
+.stApp {
+    background-color: #F4F7FA;
+    color: #243746;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+/* Main content */
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    max-width: 1450px;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background-color: #142B3D;
+}
+
+[data-testid="stSidebar"] > div:first-child {
+    background-color: #142B3D;
+}
+
+[data-testid="stSidebar"] * {
+    color: #E8F0F5;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    padding: 10px 12px;
+    border-radius: 8px;
+}
+
+/* Sidebar radio selection */
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
+    background-color: #24485B;
+}
+
+/* Headings */
+h1, h2, h3 {
+    color: #243746;
+    font-weight: 650;
+}
+
+/* Text */
+p, label, .stCaption {
+    color: #718096;
+}
+
+/* Metric cards */
+[data-testid="stMetric"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E5ECF1;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(20, 43, 61, 0.04);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #718096;
+    font-size: 14px;
+}
+
+[data-testid="stMetricValue"] {
+    color: #17324D;
+    font-weight: 700;
+}
+
+/* Buttons */
+.stButton > button,
+.stDownloadButton > button {
+    border-radius: 8px;
+    border: 1px solid #168C8C;
+    background-color: #168C8C;
+    color: white;
+    font-weight: 600;
+    padding: 8px 18px;
+}
+
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    background-color: #117575;
+    border-color: #117575;
+    color: white;
+}
+
+/* Inputs */
+.stTextInput input,
+.stNumberInput input,
+.stSelectbox div[data-baseweb="select"] {
+    border-radius: 8px;
+}
+
+/* Data tables */
+[data-testid="stDataFrame"] {
+    border: 1px solid #E5ECF1;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Dividers */
+hr {
+    border-color: #E5ECF1;
+}
+
+/* Alerts */
+[data-testid="stAlert"] {
+    border-radius: 10px;
+}
+
+/* Dashboard spacing */
+
+.block-container {
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+}
+
+/* Metric cards */
+
+[data-testid="stMetric"] {
+    min-height: 115px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #FFFFFF;
+    border: 1px solid #E5ECF1;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 3px 10px rgba(20, 43, 61, 0.04);
+}
+
+/* Dataframe */
+
+[data-testid="stDataFrame"] {
+    background: #FFFFFF;
+    border: 1px solid #E5ECF1;
+    border-radius: 12px;
+    padding: 4px;
+}
+
+/* Section headings */
+
+h2, h3 {
+    margin-top: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Sidebar selected navigation */
+
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
+    background-color: #24485B;
+    border-radius: 8px;
+}
+
+/* Remove unnecessary decoration */
+
+[data-testid="stDecoration"] {
+    display: none;
+}
+
+/* Download button styling */
+
+[data-testid="stDownloadButton"] button {
+    background-color: #168C8C !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 9px !important;
+    font-weight: 600 !important;
+    min-height: 46px;
+}
+
+[data-testid="stDownloadButton"] button p {
+    color: #FFFFFF !important;
+}
+
+[data-testid="stDownloadButton"] button:hover {
+    background-color: #117575 !important;
+    color: #FFFFFF !important;
+}
+
+[data-testid="stDownloadButton"] button:disabled {
+    opacity: 0.65;
+}
+/* Ensure button labels remain readable */
+
+.stButton button,
+.stDownloadButton button,
+.stFormSubmitButton button {
+    color: #FFFFFF !important;
+}
+
+.stButton button *,
+.stDownloadButton button *,
+.stFormSubmitButton button * {
+    color: #FFFFFF !important;
+}
+
+.stButton button:hover,
+.stDownloadButton button:hover,
+.stFormSubmitButton button:hover {
+    color: #FFFFFF !important;
+}
+
+/* Upload page */
+
+[data-testid="stFileUploader"] {
+    background-color: #F8FAFC;
+    border: 1px dashed #9BBFC5;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+[data-testid="stFileUploader"]:hover {
+    border-color: #168C8C;
+}
+
+/* Upload processing progress */
+
+[data-testid="stProgressBar"] > div > div {
+    background-color: #168C8C;
+}
+
+/* File upload text */
+
+[data-testid="stFileUploader"] section {
+    border-radius: 10px;
+}
+
+/* Health trends */
+
+[data-testid="stPlotlyChart"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E5ECF1;
+    border-radius: 12px;
+    padding: 10px;
+}
+
+/* Trend summary cards */
+
+[data-testid="stMetric"] {
+    border-radius: 12px;
+}

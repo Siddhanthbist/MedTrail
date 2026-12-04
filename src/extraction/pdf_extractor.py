@@ -1,164 +1,181 @@
+
+import re
 from pathlib import Path
-import csv
-import fitz  # PyMuPDF
+import pdfplumber
+import pandas as pd
 
-
-# Project directories
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
-RAW_PDF_DIR = PROJECT_ROOT / "data" / "raw_pdfs"
-RAW_TEXT_DIR = PROJECT_ROOT / "data" / "raw_text"
-
-RAW_TEXT_DIR.mkdir(parents=True, exist_ok=True)
+SYNTHETIC_DIR = PROJECT_ROOT / "data" / "raw_pdfs" / "synthetic"
+OUTPUT_DIR = PROJECT_ROOT / "data" / "interim"
 
 
-# Extract text from one PDF
-def extract_pdf(pdf_path: Path):
-    """
-    Extract text from a PDF page by page.
+# Existing synthetic report format
+MEASUREMENT_PATTERN = re.compile(
+    r"^(?P<test_name>.+?)\s+"
+    r"(?P<value>\d+(?:\.\d+)?)\s+"
+    r"(?P<unit>%|[A-Za-zµμ]+(?:/[A-Za-zµμ]+)?)\s+"
+    r"(?P<reference>"
+    r"(?:[<>]\s*\d+(?:\.\d+)?|"
+    r"\d+(?:\.\d+)?\s*[-–—]\s*\d+(?:\.\d+)?)"
+    r")\s*"
+    r"(?P<flag>HIGH|LOW|NORMAL|H|L)?$",
+    re.IGNORECASE
+)
 
-    Returns:
-        list of dictionaries containing:
-        - source_file
-        - page_number
-        - text
-    """
 
-    pages = []
+# Real laboratory report format
+REAL_MEASUREMENT_PATTERN = re.compile(
+    r"^(?P<test_name>.+?)\s+"
+    r"(?P<value>[+-]?\d+(?:,\d{3})*(?:\.\d+)?)"
+    r"\s*(?P<flag>[#*])?\s*"
+    r"(?P<unit>(?:[A-Za-zµμ%][A-Za-zµμ0-9./]*|"
+    r"/[A-Za-zµμ0-9./]+))?\s*"
+    r"(?P<reference>"
+    r"\[[^\]]+\]"
+    r"|\([^()]*\)"
+    r"|[<>]\s*\d+(?:\.\d+)?"
+    r"| \d+(?:\.\d+)?\s*[-–—]\s*\d+(?:\.\d+)?"
+    r")\s*.*$",
+    re.IGNORECASE
+)
 
-    document = fitz.open(pdf_path)
 
-    try:
-        for page_number, page in enumerate(document, start=1):
+def extract_measurements(pdf_path):
+    extracted_records = []
 
-            text = page.get_text("text")
+    with pdfplumber.open(pdf_path) as pdf:
+        for page_number, page in enumerate(pdf.pages, start=1):
 
-            pages.append(
-                {
-                    "source_file": pdf_path.name,
+            text = page.extract_text()
+
+            if not text:
+                continue
+
+            for line in text.splitlines():
+                line = line.strip()
+
+                if not line:
+                    continue
+
+                # First try the existing synthetic format
+                match = MEASUREMENT_PATTERN.match(line)
+
+                if match:
+                    data = match.groupdict()
+
+                    extracted_records.append({
+                        "source_file": Path(pdf_path).name,
+                        "page_number": page_number,
+                        "raw_test_name": data["test_name"].strip(),
+                        "raw_value": float(data["value"]),
+                        "raw_unit": data["unit"],
+                        "raw_reference_range": data["reference"].strip(),
+                        "raw_flag": data["flag"] or ""
+                    })
+
+                    continue
+
+                # Then try the real laboratory report format
+                match = REAL_MEASUREMENT_PATTERN.match(line)
+
+                if not match:
+                    continue
+
+                data = match.groupdict()
+
+                test_name = data["test_name"].strip()
+
+                # Remove the final method description, if present.
+                # Example: Serum TSH (CLIA) -> Serum TSH
+                test_name = re.sub(
+                    r"\s*\([^()]*\)\s*$",
+                    "",
+                    test_name
+                ).strip()
+
+                reference = data["reference"].strip()
+
+                # Remove surrounding brackets from reference range
+                if reference.startswith("[") and reference.endswith("]"):
+                    reference = reference[1:-1].strip()
+
+                elif reference.startswith("(") and reference.endswith(")"):
+                    reference = reference[1:-1].strip()
+
+                value = data["value"].replace(",", "")
+
+                extracted_records.append({
+                    "source_file": Path(pdf_path).name,
                     "page_number": page_number,
-                    "text": text,
-                }
-            )
+                    "raw_test_name": test_name,
+                    "raw_value": float(value),
+                    "raw_unit": (data["unit"] or "").strip(),
+                    "raw_reference_range": reference,
+                    "raw_flag": data["flag"] or ""
+                })
 
-    finally:
-        document.close()
-
-    return pages
-
-
-# Save extracted text
-
-def save_report_text(pdf_path: Path, pages):
-    """
-    Save the complete extracted text for one PDF.
-    """
-
-    output_file = RAW_TEXT_DIR / f"{pdf_path.stem}.txt"
-
-    with output_file.open("w", encoding="utf-8") as file:
-
-        for page in pages:
-
-            file.write(
-                f"\n{'=' * 80}\n"
-                f"PAGE {page['page_number']}\n"
-                f"{'=' * 80}\n\n"
-            )
-
-            file.write(page["text"])
-
-            file.write("\n")
-
-    return output_file
+    return extracted_records
 
 
-# Save page-level extraction index
-
-def save_extraction_index(all_pages):
-    """
-    Save page-level extraction information into CSV.
-    """
-
-    output_file = RAW_TEXT_DIR / "extraction_index.csv"
-
-    with output_file.open(
-        "w",
-        newline="",
-        encoding="utf-8"
-    ) as file:
-
-        writer = csv.DictWriter(
-            file,
-            fieldnames=[
-                "source_file",
-                "page_number",
-                "text_length",
-            ],
-        )
-
-        writer.writeheader()
-
-        for page in all_pages:
-
-            writer.writerow(
-                {
-                    "source_file": page["source_file"],
-                    "page_number": page["page_number"],
-                    "text_length": len(page["text"]),
-                }
-            )
-
-    return output_file
-
-
-
-# Main pipeline
-
-def main():
-
-    pdf_files = sorted(RAW_PDF_DIR.rglob("*.pdf"))
+def extract_all_reports():
+    pdf_files = sorted(SYNTHETIC_DIR.rglob("*.pdf"))
 
     if not pdf_files:
-        print("ERROR: No PDF files found.")
-        print(f"Expected PDFs in: {RAW_PDF_DIR}")
-        return
-
-    print("=" * 60)
-    print("HEALTH REPORT PDF EXTRACTION")
-    print("=" * 60)
-
-    all_pages = []
-
-    for pdf_path in pdf_files:
-
-        print(f"\nProcessing: {pdf_path.name}")
-
-        pages = extract_pdf(pdf_path)
-
-        output_file = save_report_text(
-            pdf_path,
-            pages
+        raise FileNotFoundError(
+            f"No PDF files found in {SYNTHETIC_DIR}"
         )
 
-        all_pages.extend(pages)
+    all_records = []
 
-        print(f"Pages extracted : {len(pages)}")
-        print(f"Output file     : {output_file}")
+    for pdf_path in pdf_files:
+        print(f"Processing: {pdf_path.name}")
 
-    index_file = save_extraction_index(all_pages)
+        records = extract_measurements(pdf_path)
 
-    print("\n" + "=" * 60)
-    print("EXTRACTION COMPLETE")
-    print("=" * 60)
+        print(f"Measurements extracted: {len(records)}")
 
-    print(f"PDF files processed : {len(pdf_files)}")
-    print(f"Total pages         : {len(all_pages)}")
-    print(f"Raw text directory  : {RAW_TEXT_DIR}")
-    print(f"Index file          : {index_file}")
+        all_records.extend(records)
+
+    return all_records
 
 
-# Program entry point
+def save_records(records, output_path):
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    df = pd.DataFrame(records)
+    df.to_csv(output_path, index=False)
+
+    print("\nExtraction CSV saved:")
+    print(output_path)
+
+    return df
+
+
+def main():
+    print("MEDTRAIL - STRUCTURED PDF EXTRACTION")
+
+    records = extract_all_reports()
+
+    if not records:
+        print("\nNo measurements were extracted.")
+        return
+
+    output_file = OUTPUT_DIR / "all_synthetic_extracted.csv"
+
+    df = save_records(records, output_file)
+
+    print("\nEXTRACTION SUMMARY")
+
+    print("\nMeasurements by report:")
+    print(df.groupby("source_file").size().to_string())
+
+    print(f"\nTotal measurements extracted: {len(df)}")
+
+    print("\nExtracted records:")
+    print(df.to_string(index=False))
+
+    print("\nExtraction completed successfully.")
+
 
 if __name__ == "__main__":
     main()

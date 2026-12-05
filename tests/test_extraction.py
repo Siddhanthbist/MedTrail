@@ -57,10 +57,11 @@ def test_lab_c_preserves_page_numbers():
     assert page_numbers == {1, 2}
 
 
-def test_all_reports_extract_28_measurements():
+def test_all_reports_match_ground_truth_count():
     records = extract_all_reports()
+    expected = pd.read_csv(GROUND_TRUTH)
 
-    assert len(records) == 28
+    assert len(records) == len(expected)
 
 
 def test_extraction_matches_ground_truth():

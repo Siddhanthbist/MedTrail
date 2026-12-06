@@ -1,19 +1,32 @@
+'''
+Description: This script makes a small PNG picture at the top part of page 1 for every synthetic PDF, so we can use them in the report.
+Step for How to run (from the project folder): python scripts/make_figures.py
+'''
+
 import fitz  # PyMuPDF
 from pathlib import Path
 
-src = Path("data/raw_pdfs/synthetic")   # change if your PDFs are elsewhere
-out = Path("figures")
+#This the project folder, PDF folder and figures folder
+root = Path(__file__).resolve().parents[1]
+src = root / "data" / "raw_pdfs" / "synthetic"
+out = root / "figures"
 out.mkdir(exist_ok=True)
 
-files = {
-    "lab_a_2021-03-15.pdf": "lab_a.png",
-    "lab_b_2023-06-02.pdf": "lab_b.png",
-    "lab_c_2025-02-20.pdf": "lab_c.png",
-}
+# get all the PDFs in the folder (no need to write each name)
+pdf_files = sorted(src.glob("*.pdf"))
+if not pdf_files:
+    raise SystemExit(f"No PDFs found in {src}. Run scripts/generate_sample_reports.py first.")
 
-for pdf_name, png_name in files.items():
-    page = fitz.open(src / pdf_name)[0]
+#Here we go through each PDF
+for pdf in pdf_files:
+    doc = fitz.open(pdf)
+    page = doc[0]
     r = page.rect
     clip = fitz.Rect(0, 0, r.width, r.height * 0.6)
-    page.get_pixmap(dpi=150, clip=clip).save(out / png_name)
-    print("saved", out / png_name)
+    #The PNG gets the same name as the PDF
+    png = out / (pdf.stem + ".png")
+    page.get_pixmap(dpi=150, clip=clip).save(png)
+    doc.close()
+    print("saved", png)
+
+print(f"Saved {len(pdf_files)} images in {out}")

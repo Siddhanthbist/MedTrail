@@ -1,29 +1,115 @@
 measurement_id,patient_id,report_id,source_file,page_number,report_date,lab_name,raw_test_name,raw_value,raw_unit,raw_reference_range,raw_flag,canonical_test,canonical_value,canonical_unit,ref_low,ref_high,status,confidence,needs_review
+M0029,P001,R004,lab_d_2020-09-08.pdf,1,2020-09-08,Lakeshore Medical Labs,Hb,11.2,g/dL,11.5 - 15.0,L,Hemoglobin,11.2,g/dL,11.5,15.0,low,0.98,false
 M0001,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,Hemoglobin,13.1,g/dL,12.0 - 15.5,,Hemoglobin,13.1,g/dL,12.0,15.5,normal,0.98,false
+M0038,P001,R005,lab_e_2021-11-23.pdf,1,2021-11-23,Harborview Pathology,Hb,131,g/L,115-155,,Hemoglobin,13.1,g/dL,11.5,15.5,normal,0.98,false
+M0047,P001,R006,lab_f_2022-04-19.pdf,1,2022-04-19,Maple Grove Health Lab,Hemoglobin,12.6,g/dL,12.0 - 16.0,Normal,Hemoglobin,12.6,g/dL,12.0,16.0,normal,0.98,false
+M0057,P001,R007,lab_g_2022-10-05.pdf,1,2022-10-05,Cedar Point Diagnostics,Hemoglobin,13,g/dL,12.0 - 15.5,,Hemoglobin,13.0,g/dL,12.0,15.5,normal,0.98,false
 M0010,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,Hb,128,g/L,120-155,,Hemoglobin,12.8,g/dL,12.0,15.5,normal,0.98,false
+M0067,P001,R008,lab_h_2023-12-14.pdf,1,2023-12-14,Ironwood Clinical Services,Hemoglobin,126,g/L,120-160,,Hemoglobin,12.6,g/dL,12.0,16.0,normal,0.98,false
+M0076,P001,R009,lab_i_2024-05-07.pdf,1,2024-05-07,Bayfront Wellness Labs,Hb,13.8,g/dL,12.0 - 15.5,Normal,Hemoglobin,13.8,g/dL,12.0,15.5,normal,0.98,false
+M0086,P001,R010,lab_j_2024-11-12.pdf,1,2024-11-12,Pinecrest Laboratory Group,Hemoglobin,12.4,g/dL,12.0 - 15.5,,Hemoglobin,12.4,g/dL,12.0,15.5,normal,0.98,false
 M0019,P001,R003,lab_c_2025-02-20.pdf,1,2025-02-20,Summit Health Labs,Hemoglobin,13.4,g/dL,12.0 - 15.5,Normal,Hemoglobin,13.4,g/dL,12.0,15.5,normal,0.98,false
+M0095,P001,R011,lab_k_2025-09-30.pdf,1,2025-09-30,Redwood Medical Laboratories,Hb,134,g/L,120-155,,Hemoglobin,13.4,g/dL,12.0,15.5,normal,0.98,false
+M0104,P001,R012,lab_l_2026-03-18.pdf,1,2026-03-18,Evergreen Health Diagnostics,Hemoglobin,13.6,g/dL,12.0 - 15.5,Normal,Hemoglobin,13.6,g/dL,12.0,15.5,normal,0.98,false
+M0030,P001,R004,lab_d_2020-09-08.pdf,1,2020-09-08,Lakeshore Medical Labs,Fasting Glucose,91,mg/dL,70 - 99,,Fasting Glucose,91.0,mg/dL,70.0,99.0,normal,0.98,false
 M0002,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,"Glucose, Fasting",98,mg/dL,70 - 99,,Fasting Glucose,98.0,mg/dL,70.0,99.0,normal,0.98,false
+M0039,P001,R005,lab_e_2021-11-23.pdf,1,2021-11-23,Harborview Pathology,"Glucose, Fasting",5.8,mmol/L,3.9-5.5,H,Fasting Glucose,104.49,mg/dL,70.26,99.09,high,0.98,false
+M0048,P001,R006,lab_f_2022-04-19.pdf,1,2022-04-19,Maple Grove Health Lab,Glucose (fasting),104,mg/dL,65 - 99,HIGH,Fasting Glucose,104.0,mg/dL,65.0,99.0,high,0.98,false
+M0058,P001,R007,lab_g_2022-10-05.pdf,1,2022-10-05,Cedar Point Diagnostics,"Glucose, Fasting",96,mg/dL,70 - 99,,Fasting Glucose,96.0,mg/dL,70.0,99.0,normal,0.98,false
 M0011,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,Glucose (fasting),5.4,mmol/L,3.9-5.5,,Fasting Glucose,97.29,mg/dL,70.26,99.09,normal,0.98,false
+M0068,P001,R008,lab_h_2023-12-14.pdf,1,2023-12-14,Ironwood Clinical Services,Glucose (fasting),5.2,mmol/L,3.6-5.5,,Fasting Glucose,93.68,mg/dL,64.86,99.09,normal,0.98,false
+M0077,P001,R009,lab_i_2024-05-07.pdf,1,2024-05-07,Bayfront Wellness Labs,Fasting Glucose,99,mg/dL,70 - 99,Normal,Fasting Glucose,99.0,mg/dL,70.0,99.0,normal,0.98,false
+M0087,P001,R010,lab_j_2024-11-12.pdf,1,2024-11-12,Pinecrest Laboratory Group,Glucose (fasting),108,mg/dL,70 - 99,H,Fasting Glucose,108.0,mg/dL,70.0,99.0,high,0.98,false
 M0020,P001,R003,lab_c_2025-02-20.pdf,1,2025-02-20,Summit Health Labs,Fasting Glucose,101,mg/dL,70 - 99,HIGH,Fasting Glucose,101.0,mg/dL,70.0,99.0,high,0.98,false
+M0096,P001,R011,lab_k_2025-09-30.pdf,1,2025-09-30,Redwood Medical Laboratories,"Glucose, Fasting",5.6,mmol/L,3.9-5.5,H,Fasting Glucose,100.89,mg/dL,70.26,99.09,high,0.98,false
+M0105,P001,R012,lab_l_2026-03-18.pdf,1,2026-03-18,Evergreen Health Diagnostics,"Glucose, Fasting",94,mg/dL,70 - 99,Normal,Fasting Glucose,94.0,mg/dL,70.0,99.0,normal,0.98,false
+M0033,P001,R004,lab_d_2020-09-08.pdf,1,2020-09-08,Lakeshore Medical Labs,"Cholesterol, Total",187,mg/dL,<200,,Total Cholesterol,187.0,mg/dL,,200.0,normal,0.98,false
 M0004,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,Total Cholesterol,214,mg/dL,<200,H,Total Cholesterol,214.0,mg/dL,,200.0,high,0.98,false
+M0042,P001,R005,lab_e_2021-11-23.pdf,1,2021-11-23,Harborview Pathology,Cholesterol (Total),5.6,mmol/L,<5.2,H,Total Cholesterol,216.55,mg/dL,,201.08,high,0.98,false
+M0051,P001,R006,lab_f_2022-04-19.pdf,2,2022-04-19,Maple Grove Health Lab,Total Cholesterol,205,mg/dL,<200,HIGH,Total Cholesterol,205.0,mg/dL,,200.0,high,0.98,false
+M0060,P001,R007,lab_g_2022-10-05.pdf,1,2022-10-05,Cedar Point Diagnostics,Total Cholesterol,221,mg/dL,<200,H,Total Cholesterol,221.0,mg/dL,,200.0,high,0.98,false
 M0013,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,"Cholesterol, Total",5.3,mmol/L,<5.2,H,Total Cholesterol,204.95,mg/dL,,201.08,high,0.98,false
+M0071,P001,R008,lab_h_2023-12-14.pdf,1,2023-12-14,Ironwood Clinical Services,"Cholesterol, Total",4.9,mmol/L,<5.2,,Total Cholesterol,189.48,mg/dL,,201.08,normal,0.98,false
+M0080,P001,R009,lab_i_2024-05-07.pdf,2,2024-05-07,Bayfront Wellness Labs,Cholesterol (Total),192,mg/dL,<200,Normal,Total Cholesterol,192.0,mg/dL,,200.0,normal,0.98,false
+M0090,P001,R010,lab_j_2024-11-12.pdf,1,2024-11-12,Pinecrest Laboratory Group,"Cholesterol, Total",209,mg/dL,<200,H,Total Cholesterol,209.0,mg/dL,,200.0,high,0.98,false
 M0023,P001,R003,lab_c_2025-02-20.pdf,2,2025-02-20,Summit Health Labs,Cholesterol (Total),198,mg/dL,<200,Normal,Total Cholesterol,198.0,mg/dL,,200.0,normal,0.98,false
+M0099,P001,R011,lab_k_2025-09-30.pdf,1,2025-09-30,Redwood Medical Laboratories,"Cholesterol, Total",5,mmol/L,<5.2,,Total Cholesterol,193.35,mg/dL,,201.08,normal,0.98,false
+M0108,P001,R012,lab_l_2026-03-18.pdf,2,2026-03-18,Evergreen Health Diagnostics,Cholesterol (Total),183,mg/dL,<200,Normal,Total Cholesterol,183.0,mg/dL,,200.0,normal,0.98,false
+M0034,P001,R004,lab_d_2020-09-08.pdf,1,2020-09-08,Lakeshore Medical Labs,LDL-C,109,mg/dL,<130,,LDL Cholesterol,109.0,mg/dL,,130.0,normal,0.98,false
 M0005,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,LDL Cholesterol,138,mg/dL,<100,H,LDL Cholesterol,138.0,mg/dL,,100.0,high,0.98,false
+M0043,P001,R005,lab_e_2021-11-23.pdf,1,2021-11-23,Harborview Pathology,LDL-C,3.6,mmol/L,<3.4,H,LDL Cholesterol,139.21,mg/dL,,131.48,high,0.98,false
+M0052,P001,R006,lab_f_2022-04-19.pdf,2,2022-04-19,Maple Grove Health Lab,LDL Cholesterol,126,mg/dL,<100,HIGH,LDL Cholesterol,126.0,mg/dL,,100.0,high,0.98,false
+M0061,P001,R007,lab_g_2022-10-05.pdf,1,2022-10-05,Cedar Point Diagnostics,LDL Cholesterol (calc),141,mg/dL,<100,H,LDL Cholesterol,141.0,mg/dL,,100.0,high,0.98,false
 M0014,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,LDL-C,3.3,mmol/L,<2.6,H,LDL Cholesterol,127.61,mg/dL,,100.54,high,0.98,false
+M0072,P001,R008,lab_h_2023-12-14.pdf,1,2023-12-14,Ironwood Clinical Services,LDL Cholesterol,2.7,mmol/L,<2.6,H,LDL Cholesterol,104.41,mg/dL,,100.54,high,0.98,false
+M0081,P001,R009,lab_i_2024-05-07.pdf,2,2024-05-07,Bayfront Wellness Labs,LDL-C,104,mg/dL,<100,HIGH,LDL Cholesterol,104.0,mg/dL,,100.0,high,0.98,false
+M0091,P001,R010,lab_j_2024-11-12.pdf,1,2024-11-12,Pinecrest Laboratory Group,LDL-C,121,mg/dL,<100,H,LDL Cholesterol,121.0,mg/dL,,100.0,high,0.98,false
 M0024,P001,R003,lab_c_2025-02-20.pdf,2,2025-02-20,Summit Health Labs,LDL Cholesterol (calc),112,mg/dL,<100,HIGH,LDL Cholesterol,112.0,mg/dL,,100.0,high,0.98,false
+M0100,P001,R011,lab_k_2025-09-30.pdf,1,2025-09-30,Redwood Medical Laboratories,LDL Cholesterol (calc),2.9,mmol/L,<3.0,,LDL Cholesterol,112.14,mg/dL,,116.01,normal,0.98,false
+M0109,P001,R012,lab_l_2026-03-18.pdf,2,2026-03-18,Evergreen Health Diagnostics,LDL Cholesterol,96,mg/dL,<100,Normal,LDL Cholesterol,96.0,mg/dL,,100.0,normal,0.98,false
+M0035,P001,R004,lab_d_2020-09-08.pdf,1,2020-09-08,Lakeshore Medical Labs,HDL-C,58,mg/dL,>50,,HDL Cholesterol,58.0,mg/dL,50.0,,normal,0.98,false
 M0006,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,HDL Cholesterol,52,mg/dL,>40,,HDL Cholesterol,52.0,mg/dL,40.0,,normal,0.98,false
+M0044,P001,R005,lab_e_2021-11-23.pdf,1,2021-11-23,Harborview Pathology,HDL Cholesterol,1.5,mmol/L,>1.2,,HDL Cholesterol,58.01,mg/dL,46.4,,normal,0.98,false
+M0053,P001,R006,lab_f_2022-04-19.pdf,2,2022-04-19,Maple Grove Health Lab,HDL-C,49,mg/dL,>40,Normal,HDL Cholesterol,49.0,mg/dL,40.0,,normal,0.98,false
+M0062,P001,R007,lab_g_2022-10-05.pdf,1,2022-10-05,Cedar Point Diagnostics,HDL Cholesterol,47,mg/dL,>40,,HDL Cholesterol,47.0,mg/dL,40.0,,normal,0.98,false
 M0015,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,HDL-C,1.4,mmol/L,>1.0,,HDL Cholesterol,54.14,mg/dL,38.67,,normal,0.98,false
+M0073,P001,R008,lab_h_2023-12-14.pdf,1,2023-12-14,Ironwood Clinical Services,HDL-C,1.6,mmol/L,>1.0,,HDL Cholesterol,61.87,mg/dL,38.67,,normal,0.98,false
+M0082,P001,R009,lab_i_2024-05-07.pdf,2,2024-05-07,Bayfront Wellness Labs,HDL Cholesterol,61,mg/dL,>40,Normal,HDL Cholesterol,61.0,mg/dL,40.0,,normal,0.98,false
+M0092,P001,R010,lab_j_2024-11-12.pdf,1,2024-11-12,Pinecrest Laboratory Group,HDL-C,54,mg/dL,>40,,HDL Cholesterol,54.0,mg/dL,40.0,,normal,0.98,false
 M0025,P001,R003,lab_c_2025-02-20.pdf,2,2025-02-20,Summit Health Labs,HDL Cholesterol,55,mg/dL,>40,Normal,HDL Cholesterol,55.0,mg/dL,40.0,,normal,0.98,false
+M0101,P001,R011,lab_k_2025-09-30.pdf,1,2025-09-30,Redwood Medical Laboratories,HDL-C,1.3,mmol/L,>1.0,,HDL Cholesterol,50.27,mg/dL,38.67,,normal,0.98,false
+M0110,P001,R012,lab_l_2026-03-18.pdf,2,2026-03-18,Evergreen Health Diagnostics,HDL Cholesterol,63,mg/dL,>40,Normal,HDL Cholesterol,63.0,mg/dL,40.0,,normal,0.98,false
+M0036,P001,R004,lab_d_2020-09-08.pdf,1,2020-09-08,Lakeshore Medical Labs,Triglycerides,96,mg/dL,<150,,Triglycerides,96.0,mg/dL,,150.0,normal,0.98,false
 M0007,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,Triglycerides,120,mg/dL,<150,,Triglycerides,120.0,mg/dL,,150.0,normal,0.98,false
+M0045,P001,R005,lab_e_2021-11-23.pdf,1,2021-11-23,Harborview Pathology,Triglycerides,1.9,mmol/L,<1.7,H,Triglycerides,168.28,mg/dL,,150.57,high,0.98,false
+M0054,P001,R006,lab_f_2022-04-19.pdf,2,2022-04-19,Maple Grove Health Lab,Triglycerides,152,mg/dL,<150,HIGH,Triglycerides,152.0,mg/dL,,150.0,high,0.98,false
+M0063,P001,R007,lab_g_2022-10-05.pdf,1,2022-10-05,Cedar Point Diagnostics,Triglycerides,168,mg/dL,<150,H,Triglycerides,168.0,mg/dL,,150.0,high,0.98,false
 M0016,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,Triglycerides,1.4,mmol/L,<1.7,,Triglycerides,124.0,mg/dL,,150.57,normal,0.98,false
+M0083,P001,R009,lab_i_2024-05-07.pdf,2,2024-05-07,Bayfront Wellness Labs,Triglycerides,88,mg/dL,<150,Normal,Triglycerides,88.0,mg/dL,,150.0,normal,0.98,false
+M0093,P001,R010,lab_j_2024-11-12.pdf,1,2024-11-12,Pinecrest Laboratory Group,Triglycerides,134,mg/dL,<150,,Triglycerides,134.0,mg/dL,,150.0,normal,0.98,false
 M0026,P001,R003,lab_c_2025-02-20.pdf,2,2025-02-20,Summit Health Labs,Triglycerides,105,mg/dL,<150,Normal,Triglycerides,105.0,mg/dL,,150.0,normal,0.98,false
+M0102,P001,R011,lab_k_2025-09-30.pdf,1,2025-09-30,Redwood Medical Laboratories,Triglycerides,1.2,mmol/L,<1.7,,Triglycerides,106.28,mg/dL,,150.57,normal,0.98,false
+M0111,P001,R012,lab_l_2026-03-18.pdf,2,2026-03-18,Evergreen Health Diagnostics,Triglycerides,91,mg/dL,<150,Normal,Triglycerides,91.0,mg/dL,,150.0,normal,0.98,false
 M0008,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,"Vitamin D, 25-OH",22,ng/mL,30 - 100,L,Vitamin D (25-OH),22.0,ng/mL,30.0,100.0,low,0.98,false
+M0046,P001,R005,lab_e_2021-11-23.pdf,1,2021-11-23,Harborview Pathology,"Vitamin D, 25-OH",48,nmol/L,50-125,L,Vitamin D (25-OH),19.23,ng/mL,20.03,50.08,low,0.98,false
+M0056,P001,R006,lab_f_2022-04-19.pdf,2,2022-04-19,Maple Grove Health Lab,25-Hydroxy Vitamin D,27,ng/mL,30 - 80,LOW,Vitamin D (25-OH),27.0,ng/mL,30.0,80.0,low,0.98,false
+M0064,P001,R007,lab_g_2022-10-05.pdf,1,2022-10-05,Cedar Point Diagnostics,Vitamin D (25-Hydroxy),24,ng/mL,30 - 100,L,Vitamin D (25-OH),24.0,ng/mL,30.0,100.0,low,0.98,false
 M0017,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,25-Hydroxy Vitamin D,58,nmol/L,75-250,L,Vitamin D (25-OH),23.23,ng/mL,30.05,100.15,low,0.98,false
+M0085,P001,R009,lab_i_2024-05-07.pdf,2,2024-05-07,Bayfront Wellness Labs,"Vitamin D, 25-OH",36,ng/mL,30 - 100,Normal,Vitamin D (25-OH),36.0,ng/mL,30.0,100.0,normal,0.98,false
 M0028,P001,R003,lab_c_2025-02-20.pdf,2,2025-02-20,Summit Health Labs,Vitamin D (25-Hydroxy),31,ng/mL,30 - 100,Normal,Vitamin D (25-OH),31.0,ng/mL,30.0,100.0,normal,0.98,false
+M0103,P001,R011,lab_k_2025-09-30.pdf,1,2025-09-30,Redwood Medical Laboratories,25-Hydroxy Vitamin D,82,nmol/L,75-250,,Vitamin D (25-OH),32.85,ng/mL,30.05,100.15,normal,0.98,false
+M0113,P001,R012,lab_l_2026-03-18.pdf,3,2026-03-18,Evergreen Health Diagnostics,Vitamin D (25-Hydroxy),42,ng/mL,30 - 100,Normal,Vitamin D (25-OH),42.0,ng/mL,30.0,100.0,normal,0.98,false
+M0031,P001,R004,lab_d_2020-09-08.pdf,1,2020-09-08,Lakeshore Medical Labs,Creatinine,0.8,mg/dL,0.5 - 1.0,,Creatinine,0.8,mg/dL,0.5,1.0,normal,0.98,false
 M0003,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,Creatinine,0.9,mg/dL,0.6 - 1.1,,Creatinine,0.9,mg/dL,0.6,1.1,normal,0.98,false
+M0040,P001,R005,lab_e_2021-11-23.pdf,1,2021-11-23,Harborview Pathology,Creatinine,76,umol/L,45-90,,Creatinine,0.86,mg/dL,0.51,1.02,normal,0.98,false
+M0049,P001,R006,lab_f_2022-04-19.pdf,1,2022-04-19,Maple Grove Health Lab,Creatinine,0.7,mg/dL,0.5 - 1.1,Normal,Creatinine,0.7,mg/dL,0.5,1.1,normal,0.98,false
+M0059,P001,R007,lab_g_2022-10-05.pdf,1,2022-10-05,Cedar Point Diagnostics,Creatinine,1.2,mg/dL,0.6 - 1.1,H,Creatinine,1.2,mg/dL,0.6,1.1,high,0.98,false
 M0012,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,Creatinine,82,umol/L,53-97,,Creatinine,0.93,mg/dL,0.6,1.1,normal,0.98,false
+M0069,P001,R008,lab_h_2023-12-14.pdf,1,2023-12-14,Ironwood Clinical Services,Creatinine,88,umol/L,53-97,,Creatinine,1.0,mg/dL,0.6,1.1,normal,0.98,false
+M0078,P001,R009,lab_i_2024-05-07.pdf,1,2024-05-07,Bayfront Wellness Labs,Creatinine,0.9,mg/dL,0.6 - 1.1,Normal,Creatinine,0.9,mg/dL,0.6,1.1,normal,0.98,false
+M0088,P001,R010,lab_j_2024-11-12.pdf,1,2024-11-12,Pinecrest Laboratory Group,Creatinine,0.9,mg/dL,0.6 - 1.1,,Creatinine,0.9,mg/dL,0.6,1.1,normal,0.98,false
 M0021,P001,R003,lab_c_2025-02-20.pdf,1,2025-02-20,Summit Health Labs,Creatinine,0.9,mg/dL,0.6 - 1.1,Normal,Creatinine,0.9,mg/dL,0.6,1.1,normal,0.98,false
+M0097,P001,R011,lab_k_2025-09-30.pdf,1,2025-09-30,Redwood Medical Laboratories,Creatinine,79,umol/L,53-97,,Creatinine,0.89,mg/dL,0.6,1.1,normal,0.98,false
+M0106,P001,R012,lab_l_2026-03-18.pdf,1,2026-03-18,Evergreen Health Diagnostics,Creatinine,0.8,mg/dL,0.6 - 1.1,Normal,Creatinine,0.8,mg/dL,0.6,1.1,normal,0.98,false
+M0037,P001,R004,lab_d_2020-09-08.pdf,1,2020-09-08,Lakeshore Medical Labs,TSH,1.8,mIU/L,0.5 - 4.5,,TSH,1.8,mIU/L,0.5,4.5,normal,0.98,false
 M0009,P001,R001,lab_a_2021-03-15.pdf,1,2021-03-15,Northside Diagnostics,TSH,2.1,mIU/L,0.4 - 4.0,,TSH,2.1,mIU/L,0.4,4.0,normal,0.98,false
+M0055,P001,R006,lab_f_2022-04-19.pdf,2,2022-04-19,Maple Grove Health Lab,TSH,3.2,mIU/L,0.4 - 4.2,Normal,TSH,3.2,mIU/L,0.4,4.2,normal,0.98,false
+M0066,P001,R007,lab_g_2022-10-05.pdf,1,2022-10-05,Cedar Point Diagnostics,TSH,2.9,mIU/L,0.4 - 4.0,,TSH,2.9,mIU/L,0.4,4.0,normal,0.98,false
 M0018,P001,R002,lab_b_2023-06-02.pdf,1,2023-06-02,Riverbend Clinical Laboratory,TSH,2.6,mIU/L,0.4-4.0,,TSH,2.6,mIU/L,0.4,4.0,normal,0.98,false
+M0075,P001,R008,lab_h_2023-12-14.pdf,1,2023-12-14,Ironwood Clinical Services,TSH,5.1,mIU/L,0.4-4.5,H,TSH,5.1,mIU/L,0.4,4.5,high,0.98,false
+M0084,P001,R009,lab_i_2024-05-07.pdf,2,2024-05-07,Bayfront Wellness Labs,TSH,1.9,mIU/L,0.4 - 4.0,Normal,TSH,1.9,mIU/L,0.4,4.0,normal,0.98,false
+M0094,P001,R010,lab_j_2024-11-12.pdf,1,2024-11-12,Pinecrest Laboratory Group,TSH,2.3,mIU/L,0.4 - 4.0,,TSH,2.3,mIU/L,0.4,4.0,normal,0.98,false
 M0027,P001,R003,lab_c_2025-02-20.pdf,2,2025-02-20,Summit Health Labs,TSH,2.4,mIU/L,0.4 - 4.0,Normal,TSH,2.4,mIU/L,0.4,4.0,normal,0.98,false
+M0112,P001,R012,lab_l_2026-03-18.pdf,3,2026-03-18,Evergreen Health Diagnostics,TSH,2,mIU/L,0.4 - 4.0,Normal,TSH,2.0,mIU/L,0.4,4.0,normal,0.98,false
+M0032,P001,R004,lab_d_2020-09-08.pdf,1,2020-09-08,Lakeshore Medical Labs,Hemoglobin A1c,5.3,%,<5.7,,HbA1c,5.3,%,,5.7,normal,0.98,false
+M0041,P001,R005,lab_e_2021-11-23.pdf,1,2021-11-23,Harborview Pathology,HbA1c,5.9,%,<5.7,H,HbA1c,5.9,%,,5.7,high,0.98,false
+M0050,P001,R006,lab_f_2022-04-19.pdf,1,2022-04-19,Maple Grove Health Lab,HbA1c,5.8,%,<5.7,HIGH,HbA1c,5.8,%,,5.7,high,0.98,false
+M0070,P001,R008,lab_h_2023-12-14.pdf,1,2023-12-14,Ironwood Clinical Services,Hemoglobin A1c,5.5,%,<5.7,,HbA1c,5.5,%,,5.7,normal,0.98,false
+M0079,P001,R009,lab_i_2024-05-07.pdf,1,2024-05-07,Bayfront Wellness Labs,Hemoglobin A1c,5.4,%,<5.7,Normal,HbA1c,5.4,%,,5.7,normal,0.98,false
+M0089,P001,R010,lab_j_2024-11-12.pdf,1,2024-11-12,Pinecrest Laboratory Group,HbA1c,5.9,%,<5.7,H,HbA1c,5.9,%,,5.7,high,0.98,false
 M0022,P001,R003,lab_c_2025-02-20.pdf,1,2025-02-20,Summit Health Labs,Hemoglobin A1c,5.6,%,<5.7,Normal,HbA1c,5.6,%,,5.7,normal,0.98,false
+M0098,P001,R011,lab_k_2025-09-30.pdf,1,2025-09-30,Redwood Medical Laboratories,HbA1c,5.7,%,<5.7,H,HbA1c,5.7,%,,5.7,high,0.98,false
+M0107,P001,R012,lab_l_2026-03-18.pdf,1,2026-03-18,Evergreen Health Diagnostics,Hemoglobin A1c,5.5,%,<5.7,Normal,HbA1c,5.5,%,,5.7,normal,0.98,false
+M0065,P001,R007,lab_g_2022-10-05.pdf,1,2022-10-05,Cedar Point Diagnostics,Adipo-Resistin Index,6.8,ng/mL,4.0 - 9.5,,,,,,,,0.3,true
+M0074,P001,R008,lab_h_2023-12-14.pdf,1,2023-12-14,Ironwood Clinical Services,Lumenin Binding Capacity,78,umol/L,40-70,H,,,,,,,0.3,true
+M0114,P001,R012,lab_l_2026-03-18.pdf,3,2026-03-18,Evergreen Health Diagnostics,Cortiflex Marker,18,pg/mL,10 - 25,Normal,,,,,,,0.3,true

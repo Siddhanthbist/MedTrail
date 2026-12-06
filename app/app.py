@@ -4,8 +4,12 @@ import tempfile
 from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
+from textwrap import dedent
 import pandas as pd
 import fitz
+import re
+from datetime import datetime
+from src.analytics.trends import interpret_range_trend
 
 # PROJECT ROOT
 
@@ -69,6 +73,7 @@ if THEME_FILE.exists():
 page = render_sidebar()
 
 
+
 # DASHBOARD
 
 if page == "Dashboard":
@@ -82,6 +87,8 @@ if page == "Dashboard":
     dashboard_df = load_all_measurements()
     pending_count = count_needing_review()
 
+    # KPI CARDS
+
     render_metric_cards(
         reports=stats["reports"],
         measurements=stats["measurements"],
@@ -92,6 +99,103 @@ if page == "Dashboard":
     st.divider()
 
     if not dashboard_df.empty:
+
+        dashboard_df = dashboard_df.copy()
+
+        # PREPARE DATA
+
+        if "report_date" in dashboard_df.columns:
+            dashboard_df["report_date"] = pd.to_datetime(
+                dashboard_df["report_date"],
+                errors="coerce"
+            )
+
+
+        # RESULTS REQUIRING ATTENTION
+
+        st.subheader("Results Requiring Attention")
+
+        flagged_df = dashboard_df.iloc[0:0].copy()
+
+        if "raw_flag" in dashboard_df.columns:
+
+            abnormal_flags = ["HIGH", "LOW", "H", "L"]
+
+            flag_values = (
+                dashboard_df["raw_flag"]
+                .fillna("")
+                .astype(str)
+                .str.strip()
+                .str.upper()
+            )
+
+            flagged_df = dashboard_df[
+                flag_values.isin(abnormal_flags)
+            ].copy()
+
+        flagged_count = len(flagged_df)
+
+        col1, col2 = st.columns(2)
+
+        col1.metric(
+            "Abnormal Measurements",
+            flagged_count
+        )
+
+        col2.metric(
+            "Measurements Pending Review",
+            pending_count
+        )
+
+        if flagged_count > 0:
+
+            with st.expander("View flagged measurements"):
+
+                flagged_columns = [
+                    "report_date",
+                    "raw_test_name",
+                    "raw_value",
+                    "raw_unit",
+                    "raw_reference_range",
+                    "raw_flag"
+                ]
+
+                available_columns = [
+                    column for column in flagged_columns
+                    if column in flagged_df.columns
+                ]
+
+                display_flagged_df = flagged_df[available_columns].copy()
+
+                if "report_date" in display_flagged_df.columns:
+                    display_flagged_df["report_date"] = pd.to_datetime(
+                        display_flagged_df["report_date"],
+                        errors="coerce"
+                    ).dt.strftime("%Y-%m-%d")
+
+                display_flagged_df = display_flagged_df.rename(
+                    columns={
+                        "report_date": "Report Date",
+                        "raw_test_name": "Test Name",
+                        "raw_value": "Result",
+                        "raw_unit": "Unit",
+                        "raw_reference_range": "Reference Range",
+                        "raw_flag": "Report Flag"
+                    }
+                )
+
+                st.dataframe(
+                    display_flagged_df,
+                    use_container_width=True,
+                    hide_index=True
+                )
+
+        else:
+            st.success("No abnormal measurements were detected.")
+
+        st.divider()
+
+        # RECENT MEASUREMENTS
 
         st.subheader("Recent Measurements")
 
@@ -105,18 +209,18 @@ if page == "Dashboard":
 
             recent_df = recent_df.sort_values(
                 "report_date",
-                ascending=False
+                ascending=False,
+                na_position="last"
             )
 
         display_columns = [
             "report_date",
-            "source_file",
-            "page_number",
             "raw_test_name",
             "raw_value",
             "raw_unit",
             "raw_reference_range",
-            "raw_flag"
+            "raw_flag",
+            "needs_review"
         ]
 
         available_columns = [
@@ -124,15 +228,85 @@ if page == "Dashboard":
             if column in recent_df.columns
         ]
 
+        display_df = recent_df[available_columns].head(10).copy()
+
+        display_df = display_df.rename(
+            columns={
+                "report_date": "Report Date",
+                "raw_test_name": "Test Name",
+                "raw_value": "Result",
+                "raw_unit": "Unit",
+                "raw_reference_range": "Reference Range",
+                "raw_flag": "Report Flag",
+                "needs_review": "Review Status"
+            }
+        )
+
+        if "Report Date" in display_df.columns:
+            display_df["Report Date"] = (
+                display_df["Report Date"].dt.strftime("%Y-%m-%d")
+            )
+
+        if "Report Flag" in display_df.columns:
+            display_df["Report Flag"] = (
+                display_df["Report Flag"]
+                .fillna("")
+                .replace("", "—")
+            )
+
+        if "Review Status" in display_df.columns:
+            display_df["Review Status"] = (
+                display_df["Review Status"]
+                .fillna(0)
+                .astype(bool)
+                .map({
+                    True: "Pending",
+                    False: "Reviewed"
+                })
+            )
+        # STATUS COLORS
+
+        def style_status(value):
+
+            if value == "HIGH" or value == "H":
+                return "color: #DC2626; background-color: #FEE2E2; font-weight: 600;"
+
+            elif value == "LOW" or value == "L":
+                return "color: #B45309; background-color: #FEF3C7; font-weight: 600;"
+
+            elif value == "Normal" or value == "NORMAL":
+                return "color: #15803D; background-color: #DCFCE7; font-weight: 600;"
+
+            elif value == "Pending":
+                return "color: #B45309; background-color: #FEF3C7; font-weight: 600;"
+
+            elif value == "Reviewed":
+                return "color: #64748B;"
+
+            return ""
+
+        styled_df = display_df.style
+
+        if "Report Flag" in display_df.columns:
+            styled_df = styled_df.map(
+                style_status,
+                subset=["Report Flag"]
+            )
+
+        if "Review Status" in display_df.columns:
+            styled_df = styled_df.map(
+                style_status,
+                subset=["Review Status"]
+            )
+
         st.dataframe(
-            recent_df[available_columns].head(10),
+            styled_df,
             use_container_width=True,
             hide_index=True
         )
 
         st.caption(
-            f"Showing the latest {min(10, len(recent_df))} "
-            "measurement records."
+            f"Showing the latest {len(display_df)} measurement records."
         )
 
     else:
@@ -141,6 +315,7 @@ if page == "Dashboard":
             "No measurements have been uploaded yet. "
             "Upload a health report to get started."
         )
+
 
 
 
@@ -260,6 +435,45 @@ elif page == "Upload Reports":
                     total_text += page.get_text()
 
                 text_length = len(total_text.strip())
+                # EXTRACT REPORT DATE FROM PDF TEXT
+
+                report_date = None
+
+                date_patterns = [
+                    r"Report\s*Date\s*[:\-]?\s*(\d{4}-\d{2}-\d{2})",
+                    r"Collection\s*Date\s*[:\-]?\s*(\d{4}-\d{2}-\d{2})",
+                    r"Report\s*Date\s*[:\-]?\s*(\d{2}[/-]\d{2}[/-]\d{4})",
+                    r"Collection\s*Date\s*[:\-]?\s*(\d{2}[/-]\d{2}[/-]\d{4})",
+                ]
+
+                for pattern in date_patterns:
+                    date_match = re.search(
+                        pattern,
+                        total_text,
+                        re.IGNORECASE
+                    )
+
+                    if date_match:
+                        date_value = date_match.group(1)
+
+                        for date_format in (
+                            "%Y-%m-%d",
+                            "%d/%m/%Y",
+                            "%d-%m-%Y"
+                        ):
+                            try:
+                                report_date = datetime.strptime(
+                                    date_value,
+                                    date_format
+                                ).strftime("%Y-%m-%d")
+
+                                break
+
+                            except ValueError:
+                                continue
+
+                    if report_date:
+                        break
 
                 st.write(f"PDF pages: {page_count}")
                 st.write(f"Extractable text characters: {text_length}")
@@ -358,6 +572,7 @@ elif page == "Upload Reports":
                     result = save_report_data(
                         file_results,
                         uploaded_file.name,
+                        report_date=report_date,
                         is_synthetic=True
                     )
 
@@ -732,6 +947,7 @@ elif page == "Measurements":
 
 
 
+
 # HEALTH TRENDS
 
 elif page == "Health Trends":
@@ -769,6 +985,8 @@ elif page == "Health Trends":
         )
 
         if not trend_df.empty:
+
+            # SELECT MEASUREMENT
 
             st.markdown("### Select Measurement")
 
@@ -822,10 +1040,10 @@ elif page == "Health Trends":
                 value=(min_date, max_date),
                 min_value=min_date,
                 max_value=max_date,
-                key="trend_date_range"
+                key=f"trend_date_range_{selected_test}_{selected_unit}"
             )
 
-            if isinstance(date_range, tuple) and len(date_range) == 2:
+            if isinstance(date_range, (tuple, list)) and len(date_range) == 2:
 
                 start_date, end_date = date_range
 
@@ -844,74 +1062,134 @@ elif page == "Health Trends":
                     "report_date"
                 )
 
-                latest_row = selected_df.iloc[-1]
-
-                latest_value = float(
-                    latest_row["canonical_value"]
-                )
-
-                # LATEST AND PREVIOUS VALUES
+                # MEASUREMENT SUMMARY
 
                 st.divider()
 
                 st.markdown("### Measurement Summary")
 
-                col1, col2, col3 = st.columns(3)
+                summary_df = selected_df.copy()
 
-                col1.metric(
-                    "Latest Value",
-                    f"{latest_value:g} {selected_unit}"
+                summary_df["canonical_value"] = pd.to_numeric(
+                    summary_df["canonical_value"],
+                    errors="coerce"
                 )
 
-                if len(selected_df) >= 2:
+                summary_df = summary_df.dropna(
+                    subset=["canonical_value"]
+                ).sort_values("report_date")
 
-                    previous_row = selected_df.iloc[-2]
+                summary_values = summary_df["canonical_value"]
 
-                    previous_value = float(
-                        previous_row["canonical_value"]
+                if not summary_values.empty:
+
+                    latest_value = float(summary_values.iloc[-1])
+                    highest_value = float(summary_values.max())
+                    lowest_value = float(summary_values.min())
+
+                    col1, col2, col3, col4 = st.columns(4)
+
+                    # LATEST VALUE
+
+                    col1.metric(
+                        "Latest Value",
+                        f"{latest_value:g} {selected_unit}"
                     )
 
-                    col2.metric(
-                        "Previous Value",
-                        f"{previous_value:g} {selected_unit}"
-                    )
 
-                    if previous_value != 0:
+                    # PREVIOUS VALUE AND CHANGE
 
-                        percentage_change = (
-                            (latest_value - previous_value)
-                            / abs(previous_value)
-                        ) * 100
+                    if len(summary_values) >= 2:
 
-                        col3.metric(
-                            "Change",
-                            f"{percentage_change:+.2f}%"
+                        previous_row = summary_df.iloc[-2]
+                        latest_row = summary_df.iloc[-1]
+
+                        previous_value = float(previous_row["canonical_value"])
+                        latest_value = float(latest_row["canonical_value"])
+
+                        col2.metric(
+                            "Previous Value",
+                            f"{previous_value:g} {selected_unit}"
                         )
+
+                        if previous_value != 0:
+
+                            percentage_change = (
+                                (latest_value - previous_value)
+                                / abs(previous_value)
+                            ) * 100
+
+                            range_trend = interpret_range_trend(
+                                previous_value,
+                                latest_value,
+                                previous_row["ref_low"],
+                                previous_row["ref_high"],
+                                latest_row["ref_low"],
+                                latest_row["ref_high"]
+                            )
+
+                            if range_trend == "Improving":
+                                change_label = "Improving"
+                                delta_color = "normal"
+
+                            elif range_trend == "Worsening":
+                                change_label = "Worsening"
+                                delta_color = "inverse"
+
+                            else:
+                                change_label = "Within / Neutral"
+                                delta_color = "off"
+
+                            col3.metric(
+                                "Percentage Change",
+                                f"{percentage_change:+.2f}%",
+                                delta=change_label,
+                                delta_color=delta_color
+                            )
+
+                        else:
+
+                            col3.metric(
+                                "Percentage Change",
+                                "N/A"
+                            )
 
                     else:
 
-                        col3.metric(
-                            "Change",
-                            "N/A"
+                        col2.metric(
+                            "Previous Value",
+                            "Not available"
                         )
+
+                        col3.metric(
+                            "Percentage Change",
+                            "Not available"
+                        )
+
+
+                    # HIGHEST AND LOWEST
+
+                    col4.metric(
+                        "Highest / Lowest",
+                        f"{highest_value:g} / {lowest_value:g}"
+                    )
+
+                    col4.caption(
+                        f"Maximum / Minimum ({selected_unit})"
+                    )
+
+                    st.caption(
+                        "Percentage change compares the latest and previous "
+                        "available measurements. It does not indicate whether "
+                        "a result is medically better or worse. Highest and "
+                        "lowest values reflect the selected date range."
+                    )
 
                 else:
 
-                    col2.metric(
-                        "Previous Value",
-                        "Not available"
+                    st.info(
+                        "No valid measurements available for this summary."
                     )
-
-                    col3.metric(
-                        "Change",
-                        "Not available"
-                    )
-
-                st.caption(
-                    "Percentage change compares the latest and previous "
-                    "available measurements. It does not indicate whether "
-                    "a result is medically better or worse."
-                )
 
                 st.divider()
 
@@ -927,62 +1205,86 @@ elif page == "Health Trends":
 
                 chart_df = selected_df.copy()
 
+                chart_df["report_date"] = pd.to_datetime(
+                    chart_df["report_date"],
+                    errors="coerce"
+                )
+
+                chart_df["canonical_value"] = pd.to_numeric(
+                    chart_df["canonical_value"],
+                    errors="coerce"
+                )
+
+                chart_df = chart_df.dropna(
+                    subset=["report_date", "canonical_value"]
+                ).sort_values("report_date")
+
                 chart_df["report_date_label"] = (
                     chart_df["report_date"].dt.strftime("%Y-%m-%d")
                 )
 
-                hover_columns = {
-                    "source_file": True,
-                    "raw_value": True,
-                    "raw_unit": True
-                }
+                # CHART
 
                 fig = go.Figure()
+
+                custom_data = chart_df[
+                    [
+                        "report_date_label",
+                        "source_file",
+                        "raw_value",
+                        "raw_unit"
+                    ]
+                ].fillna("").values
 
                 fig.add_trace(
                     go.Scatter(
                         x=chart_df["report_date"],
                         y=chart_df["canonical_value"],
-                        mode="lines+markers",
+                        mode="lines+markers+text",
                         name=selected_test,
                         line=dict(
                             color="#168C8C",
                             width=3
                         ),
                         marker=dict(
-                            size=10,
-                            color="#168C8C"
+                            size=11,
+                            color="#168C8C",
+                            line=dict(
+                                color="#FFFFFF",
+                                width=2
+                            )
                         ),
-                        customdata=chart_df[
-                            [
-                                "report_date_label",
-                                "source_file",
-                                "raw_value",
-                                "raw_unit"
-                            ]
-                        ].fillna("").values,
+                        text=[
+                            f"{value:g}"
+                            for value in chart_df["canonical_value"]
+                        ],
+                        textposition="top center",
+                        textfont=dict(
+                            size=12,
+                            color="#243746"
+                        ),
+                        customdata=custom_data,
                         hovertemplate=(
                             "<b>%{customdata[0]}</b><br>"
-                            "Standardized Value: %{y}<br>"
-                            "Source: %{customdata[1]}<br>"
+                            "Standardized Value: %{y:.3f}<br>"
                             "Original Value: %{customdata[2]} "
-                            "%{customdata[3]}"
+                            "%{customdata[3]}<br>"
+                            "Source Report: %{customdata[1]}"
                             "<extra></extra>"
                         )
                     )
                 )
 
                 # REFERENCE RANGE
-                # Display only if the available limits are consistent.
-
-                has_reference_columns = (
-                    "ref_low" in chart_df.columns
-                    and "ref_high" in chart_df.columns
-                )
 
                 reference_available = False
+                ref_low = None
+                ref_high = None
 
-                if has_reference_columns:
+                if (
+                    "ref_low" in chart_df.columns
+                    and "ref_high" in chart_df.columns
+                ):
 
                     chart_df["ref_low"] = pd.to_numeric(
                         chart_df["ref_low"],
@@ -1016,80 +1318,141 @@ elif page == "Health Trends":
                                 fig.add_hrect(
                                     y0=ref_low,
                                     y1=ref_high,
-                                    fillcolor="green",
-                                    opacity=0.08,
+                                    fillcolor="#168C8C",
+                                    opacity=0.10,
                                     line_width=0,
                                     annotation_text="Reference Range",
-                                    annotation_position="top left"
+                                    annotation_position="top left",
+                                    annotation_font=dict(
+                                        color="#168C8C",
+                                        size=11
+                                    )
                                 )
 
                                 fig.add_hline(
                                     y=ref_low,
                                     line_dash="dot",
                                     line_color="#168C8C",
-                                    opacity=0.7
+                                    opacity=0.65
                                 )
 
                                 fig.add_hline(
                                     y=ref_high,
                                     line_dash="dot",
                                     line_color="#168C8C",
-                                    opacity=0.7
+                                    opacity=0.65
                                 )
 
                                 reference_available = True
 
+                # Y-AXIS RANGE
+
+                if reference_available:
+
+                    padding = (ref_high - ref_low) * 0.12
+
+                    if padding == 0:
+                        padding = abs(ref_high) * 0.1 or 1
+
+                    y_range = [
+                        ref_low - padding,
+                        ref_high + padding
+                    ]
+
+                else:
+
+                    min_value = chart_df["canonical_value"].min()
+                    max_value = chart_df["canonical_value"].max()
+
+                    if min_value >= 0:
+
+                        y_range = [
+                            0,
+                            max_value * 1.15 if max_value > 0 else 1
+                        ]
+
+                    else:
+
+                        padding = (max_value - min_value) * 0.15
+
+                        if padding == 0:
+                            padding = abs(max_value) * 0.1 or 1
+
+                        y_range = [
+                            min_value - padding,
+                            max_value + padding
+                        ]
+
+                # CHART LAYOUT
+
                 fig.update_layout(
-                    height=450,
+                    height=480,
                     template="plotly_white",
-                    hovermode="x unified",
+                    paper_bgcolor="#FFFFFF",
+                    plot_bgcolor="#FFFFFF",
+                    hovermode="closest",
                     margin=dict(
-                        l=20,
-                        r=20,
-                        t=35,
-                        b=20
+                        l=45,
+                        r=25,
+                        t=55,
+                        b=55
                     ),
-                    xaxis_title="Report Date",
-                    yaxis_title=f"Value ({selected_unit})",
-                    legend=dict(
-                        orientation="h",
-                        yanchor="bottom",
-                        y=1.02,
-                        xanchor="left",
-                        x=0
+                    xaxis=dict(
+                        title="Report Date",
+                        showgrid=False,
+                        tickformat="%b %Y",
+                        tickfont=dict(
+                            color="#718096",
+                            size=11
+                        ),
+                        title_font=dict(
+                            color="#718096",
+                            size=13
+                        )
+                    ),
+                    yaxis=dict(
+                        title=f"Value ({selected_unit})",
+                        range=y_range,
+                        gridcolor="#E8EEF2",
+                        zeroline=False,
+                        tickfont=dict(
+                            color="#718096",
+                            size=11
+                        ),
+                        title_font=dict(
+                            color="#718096",
+                            size=13
+                        )
+                    ),
+                    showlegend=False,
+                    font=dict(
+                        family="Arial",
+                        color="#243746"
                     )
-                )
-
-                fig.update_xaxes(
-                    showgrid=False
-                )
-
-                fig.update_yaxes(
-                    gridcolor="#E5ECF1"
                 )
 
                 st.plotly_chart(
                     fig,
                     use_container_width=True
                 )
+
                 st.caption(
-                            "Each point represents a measurement from an uploaded report. "
-                            "Lines connect available report dates to help visualize historical changes."
-                        )
+                    "Each point represents a measurement from an uploaded report. "
+                    "Hover over a point to view its original value and source report."
+                )
 
                 if reference_available:
 
                     st.caption(
-                        "The shaded area represents the reference range "
-                        "where consistent reference limits were available."
+                        "The shaded area represents the consistent reference range "
+                        "available for the selected measurements."
                     )
 
                 else:
 
                     st.caption(
-                        "A consistent reference range was not available "
-                        "for all selected records, so no reference band "
-                        "is displayed."
+                        "A consistent reference range was not available for all "
+                        "selected records, so no reference band is displayed."
                     )
 
                 st.divider()
@@ -1162,6 +1525,7 @@ elif page == "Health Trends":
             "No historical measurements are available. "
             "Upload laboratory reports to start tracking trends."
         )
+
 
 
 # REVIEW

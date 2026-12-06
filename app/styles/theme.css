@@ -240,3 +240,42 @@ h2, h3 {
 [data-testid="stMetric"] {
     border-radius: 12px;
 }
+
+/* Dashboard refinements */
+
+[data-testid="stMetric"] {
+    min-height: 125px;
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid #E5ECF1;
+    box-shadow: 0 3px 12px rgba(20, 43, 61, 0.05);
+    background-color: #FFFFFF;
+}
+
+[data-testid="stMetricLabel"] {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+[data-testid="stMetricValue"] {
+    font-size: 29px;
+    font-weight: 700;
+    color: #17324D;
+}
+
+[data-testid="stExpander"] {
+    border: 1px solid #E5ECF1;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+}
+
+[data-testid="stDataFrame"] {
+    border: 1px solid #E5ECF1;
+    border-radius: 12px;
+    background-color: #FFFFFF;
+}
+
+[data-testid="stSubheader"] {
+    color: #17324D;
+    font-weight: 650;
+}

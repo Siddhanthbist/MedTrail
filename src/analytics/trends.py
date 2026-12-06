@@ -47,12 +47,64 @@ def latest_values(data: pd.DataFrame) -> pd.DataFrame:
 
 
 def mark_out_of_range(data: pd.DataFrame) -> pd.DataFrame:
-    #Here we add an out_of_range column, True when the value is below ref_low or above ref_high
     data = data.copy()
     value = data["canonical_value"]
-    data["out_of_range"] = (value < data["ref_low"]) | (value > data["ref_high"])
-    return data
+    low = data["ref_low"]
+    high = data["ref_high"]
 
+    has_reference = low.notna() | high.notna()
+    below_range = low.notna() & (value < low)
+    above_range = high.notna() & (value > high)
+
+    data["out_of_range"] = (below_range | above_range).where(has_reference, None)
+
+    return data
+def interpret_range_trend(previous_value, current_value,
+                          previous_low, previous_high,
+                          current_low, current_high):
+
+    def get_position(value, low, high):
+        if pd.isna(value) or (pd.isna(low) and pd.isna(high)):
+            return None, None
+
+        if pd.notna(low) and value < low:
+            return "Below", low - value
+
+        if pd.notna(high) and value > high:
+            return "Above", value - high
+
+        return "Within", 0.0
+
+    previous_position, previous_distance = get_position(
+        previous_value, previous_low, previous_high
+    )
+
+    current_position, current_distance = get_position(
+        current_value, current_low, current_high
+    )
+
+    if previous_position is None or current_position is None:
+        return "Neutral"
+
+    if previous_position == "Within" and current_position == "Within":
+        return "Neutral"
+
+    if previous_position != "Within" and current_position == "Within":
+        return "Improving"
+
+    if previous_position == "Within" and current_position != "Within":
+        return "Worsening"
+
+    if previous_position != current_position:
+        return "Neutral"
+
+    if current_distance < previous_distance:
+        return "Improving"
+
+    if current_distance > previous_distance:
+        return "Worsening"
+
+    return "Neutral"
 
 def summarize_trends(data: pd.DataFrame) -> pd.DataFrame:
     #Here we have one row per test

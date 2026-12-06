@@ -4,24 +4,28 @@ import streamlit as st
 
 def render_metric_cards(reports, measurements, unique_tests, pending):
 
-    col1, col2, col3, col4 = st.columns(4)
+    metrics = [
+        ("📄 Reports", reports, "Reports uploaded"),
+        ("📊 Measurements", measurements, "Extracted results"),
+        ("🧪 Unique Tests", unique_tests, "Tests identified"),
+        ("🔍 Pending", pending, "Need review"),
+    ]
 
-    col1.metric(
-        "Reports Processed",
-        reports
-    )
+    columns = st.columns(4)
 
-    col2.metric(
-        "Measurements",
-        measurements
-    )
+    for column, (label, value, description) in zip(columns, metrics):
 
-    col3.metric(
-        "Unique Tests",
-        unique_tests
-    )
+        with column:
+            with st.container(border=True, height=165):
 
-    col4.metric(
-        "Pending Reviews",
-        pending
-    )
+                st.markdown(
+                    f"**{label}**"
+                )
+
+                st.markdown(
+                    f"<div style='font-size:32px; font-weight:700; "
+                    f"color:#243746; margin-top:12px;'>{value}</div>",
+                    unsafe_allow_html=True
+                )
+
+                st.caption(description)

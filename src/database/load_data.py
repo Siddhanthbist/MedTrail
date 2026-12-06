@@ -6,6 +6,9 @@ import os
 import re
 from typing import Optional
 import pandas as pd
+from src.extraction.table_extractor import extract_all_reports
+from src.normalization.name_matcher import match_test_name
+from src.normalization.unit_normalizer import normalize_unit
 
 from src.database.database import (
     connect,
@@ -242,3 +245,108 @@ def load_patient_trends(patient_name=DEFAULT_PATIENT_NAME, canonical_test=None,
     data = _to_dataframe(measurements)
     data["report_date"] = pd.to_datetime(data["report_date"])
     return data.sort_values(["canonical_test", "report_date"]).reset_index(drop=True)
+
+# Importing synthetic data
+def import_all_synthetic_reports(
+    patient_name=DEFAULT_PATIENT_NAME,
+    db_path=None,
+):
+    """
+    Extract, normalize, and import all synthetic PDF reports.
+
+    Existing synthetic reports are refreshed to prevent stale records.
+    Other reports, including the manual-review demo, are preserved.
+    """
+
+    records = extract_all_reports()
+
+    if not records:
+        raise ValueError("No measurements extracted from synthetic PDFs.")
+
+    grouped = {}
+
+    for row in records:
+        grouped.setdefault(row["source_file"], []).append(row)
+
+    summary = []
+
+
+    with connect(db_path) as conn:
+        try:
+            with conn:
+                patient_id = _get_or_create_patient(conn, patient_name)
+
+                for source_file, rows in sorted(grouped.items()):
+                    report_date = _date_from_filename(source_file)
+                    lab_name = _lab_from_filename(source_file)
+
+                    measurements = []
+
+                    for row in rows:
+                        match = match_test_name(row["raw_test_name"])
+                        canonical_test = match["canonical_test"]
+
+                        normalized = normalize_unit(
+                            canonical_test,
+                            row["raw_value"],
+                            row["raw_unit"],
+                        )
+
+                        needs_review = (
+                            match["needs_review"]
+                            or normalized["needs_review"]
+                        )
+
+                        confidence = (
+                            min(match["confidence"], normalized["confidence"])
+                            if canonical_test
+                            and normalized["canonical_value"] is not None
+                            else match["confidence"]
+                        )
+
+                        measurements.append(Measurement(
+                            raw_test_name=row["raw_test_name"],
+                            page_number=row["page_number"],
+                            raw_value=row["raw_value"],
+                            raw_unit=row["raw_unit"],
+                            raw_reference_range=row["raw_reference_range"],
+                            raw_flag=row["raw_flag"],
+                            canonical_test=canonical_test,
+                            canonical_value=normalized["canonical_value"],
+                            canonical_unit=normalized["canonical_unit"],
+                            confidence=confidence,
+                            needs_review=needs_review,
+                        ))
+
+                    existing = find_report(conn, patient_id, source_file)
+
+                    if existing is not None:
+                        delete_report(conn, existing.report_id)
+
+                    report = Report(
+                        patient_id=patient_id,
+                        source_file=source_file,
+                        lab_name=lab_name,
+                        report_date=report_date,
+                        page_count=max(
+                            (m.page_number or 0 for m in measurements),
+                            default=0,
+                        ) or None,
+                        is_synthetic=True,
+                    )
+
+                    report_id = insert_report(conn, report)
+                    saved = insert_measurements(conn, report_id, measurements)
+
+                    summary.append({
+                        "source_file": source_file,
+                        "measurements_saved": saved,
+                        "needs_review": sum(
+                            1 for m in measurements if m.needs_review
+                        ),
+                    })
+
+        except Exception:
+            raise
+
+    return summary

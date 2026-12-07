@@ -1,4 +1,4 @@
-
+﻿
 import sys
 import tempfile
 from pathlib import Path
@@ -10,6 +10,7 @@ import fitz
 import re
 from datetime import datetime
 from src.analytics.trends import interpret_range_trend
+from src.extraction.date_extractor import extract_report_date
 
 # PROJECT ROOT
 
@@ -51,7 +52,7 @@ from src.export.export import get_csv_bytes, get_excel_bytes
 
 st.set_page_config(
     page_title="MedTrail | Health Analytics",
-    page_icon="🩺",
+    page_icon="ðŸ©º",
     layout="wide"
 )
 
@@ -251,7 +252,7 @@ if page == "Dashboard":
             display_df["Report Flag"] = (
                 display_df["Report Flag"]
                 .fillna("")
-                .replace("", "—")
+                .replace("", "â€”")
             )
 
         if "Review Status" in display_df.columns:
@@ -364,7 +365,7 @@ elif page == "Upload Reports":
                 col1, col2 = st.columns([3, 1])
 
                 with col1:
-                    st.write(f"📄 {uploaded_file.name}")
+                    st.write(f"ðŸ“„ {uploaded_file.name}")
 
                 with col2:
                     st.caption(f"{file_size:.1f} KB")
@@ -435,62 +436,10 @@ elif page == "Upload Reports":
                     total_text += page.get_text()
 
                 text_length = len(total_text.strip())
+
                 # EXTRACT REPORT DATE FROM PDF TEXT
 
-                report_date = None
-
-                date_patterns = [
-                    r"Report\s*Date\s*[:\-]?\s*(\d{4}-\d{2}-\d{2})",
-                    r"Collection\s*Date\s*[:\-]?\s*(\d{4}-\d{2}-\d{2})",
-                    r"Report\s*Date\s*[:\-]?\s*(\d{2}[/-]\d{2}[/-]\d{4})",
-                    r"Collection\s*Date\s*[:\-]?\s*(\d{2}[/-]\d{2}[/-]\d{4})",
-                ]
-
-                for pattern in date_patterns:
-                    date_match = re.search(
-                        pattern,
-                        total_text,
-                        re.IGNORECASE
-                    )
-
-                    if date_match:
-                        date_value = date_match.group(1)
-
-                        for date_format in (
-                            "%Y-%m-%d",
-                            "%d/%m/%Y",
-                            "%d-%m-%Y"
-                        ):
-                            try:
-                                report_date = datetime.strptime(
-                                    date_value,
-                                    date_format
-                                ).strftime("%Y-%m-%d")
-
-                                break
-
-                            except ValueError:
-                                continue
-
-                    if report_date:
-                        break
-
-                st.write(f"PDF pages: {page_count}")
-                st.write(f"Extractable text characters: {text_length}")
-
-                if text_length < 30:
-                    st.warning(
-                        "This PDF appears to contain scanned pages or very little "
-                        "extractable text. OCR may be required."
-                    )
-
-                else:
-                    st.success(
-                        "Text detected in PDF. Checking laboratory measurement format."
-                    )
-
-                pdf_document.close()
-
+                report_date = extract_report_date(total_text)
                 # EXTRACT MEASUREMENTS
 
                 extracted_records = extract_measurements(temp_path)
@@ -573,7 +522,7 @@ elif page == "Upload Reports":
                         file_results,
                         uploaded_file.name,
                         report_date=report_date,
-                        is_synthetic=True
+                        is_synthetic=False
                     )
 
                     save_results.append(result)

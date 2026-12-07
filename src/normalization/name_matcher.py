@@ -3,7 +3,7 @@ import re
 from rapidfuzz import process, fuzz
 
 
-# CANONICAL TEST NAMES AND SYNONYMS
+# CANONICAL TEST NAMES AND VERIFIED SYNONYMS
 
 TEST_SYNONYMS = {
     "Hemoglobin": [
@@ -16,10 +16,14 @@ TEST_SYNONYMS = {
         "fasting glucose",
         "glucose fasting",
         "glucose (fasting)",
+        "plasma glucose fasting",
+        "plasma glucose fasting hexokinase",
     ],
 
     "Creatinine": [
         "creatinine",
+        "serum creatinine",
+        "serum creatinine modified jaffe",
     ],
 
     "Total Cholesterol": [
@@ -32,7 +36,7 @@ TEST_SYNONYMS = {
     "LDL Cholesterol": [
         "ldl cholesterol",
         "ldl-c",
-        "ldl cholesterol (calc)",
+        "ldl cholesterol calc",
     ],
 
     "HDL Cholesterol": [
@@ -42,6 +46,7 @@ TEST_SYNONYMS = {
 
     "Triglycerides": [
         "triglycerides",
+        "triglyceride",
     ],
 
     "Vitamin D": [
@@ -54,27 +59,45 @@ TEST_SYNONYMS = {
     "TSH": [
         "tsh",
         "thyroid stimulating hormone",
+        "serum tsh",
     ],
 
     "Hemoglobin A1c": [
         "hemoglobin a1c",
         "hba1c",
+        "glycosylated hemoglobin",
+        "haemoglobin a1c",
     ],
 }
 
 
-# NORMALIZE TEST NAME TEXT
+# REMOVE NON-IDENTIFYING LABORATORY METHOD DESCRIPTIONS
 
 def clean_test_name(name):
-    """Normalize a test name for consistent comparison."""
+    """Normalize test names and remove common method annotations."""
 
     if not isinstance(name, str):
         return ""
 
     name = name.lower().strip()
+
+    # Remove known laboratory method descriptions.
+    method_patterns = [
+        r"\(hexokinase\)",
+        r"\(clia\)",
+        r"\(enzymatic\)",
+        r"\(calculated\)",
+        r"\(photometric method\)",
+        r"\(mod\.?\s*jaffe\)",
+        r"\(chod/pod\)",
+        r"\(glycosylated hemoglobin\)",
+    ]
+
+    for pattern in method_patterns:
+        name = re.sub(pattern, " ", name, flags=re.IGNORECASE)
+
     name = name.replace(",", " ")
     name = name.replace("-", " ")
-
     name = re.sub(r"[()]", " ", name)
     name = re.sub(r"\s+", " ", name)
 
@@ -84,12 +107,9 @@ def clean_test_name(name):
 # CREATE FLAT SYNONYM LOOKUP
 
 def build_synonym_lookup():
-    """Map normalized synonyms to canonical test names."""
-
     lookup = {}
 
     for canonical_name, synonyms in TEST_SYNONYMS.items():
-
         lookup[clean_test_name(canonical_name)] = canonical_name
 
         for synonym in synonyms:
@@ -103,35 +123,51 @@ SYNONYM_LOOKUP = build_synonym_lookup()
 
 # MATCH TEST NAME
 
-def match_test_name(test_name, auto_accept_score=90,
-                    review_score=75):
+def match_test_name(test_name, auto_accept_score=90, review_score=75):
     """
-    Match a laboratory test name to its canonical name.
+    Match a laboratory test name to a canonical name.
 
-    Exact synonym matches are preferred.
-    RapidFuzz handles approximate matches.
+    Exact matches are preferred.
+    Fuzzy matching is restricted to avoid dangerous substitutions.
 
-    Returns:
-        canonical_test
-        confidence
-        needs_review
-        match_type
+    Returns canonical_test, confidence, needs_review and match_type.
     """
 
     cleaned_name = clean_test_name(test_name)
 
+    unknown_result = {
+        "canonical_test": None,
+        "confidence": 0.0,
+        "needs_review": True,
+        "match_type": "unknown",
+    }
+
     if not cleaned_name:
+        return unknown_result.copy()
 
-        return {
-            "canonical_test": None,
-            "confidence": 0.0,
-            "needs_review": True,
-            "match_type": "unknown",
-        }
+    # Identify important test categories that must never be confused.
+    tokens = set(cleaned_name.split())
 
-    # 1. Exact synonym matching
+    if "vldl" in tokens:
+        return unknown_result.copy()
+
+    if "ldl" in tokens and "hdl" in tokens:
+        return unknown_result.copy()
+
+    # Postprandial glucose is not fasting glucose.
+    if any(term in cleaned_name for term in [
+        "post prandial", "postprandial", "pp glucose"
+    ]):
+        return unknown_result.copy()
+
+    # Remove common specimen prefixes.
+    for prefix in ("plasma ", "serum ", "blood "):
+        if cleaned_name.startswith(prefix):
+            cleaned_name = cleaned_name[len(prefix):]
+            break
+
+    # Exact synonym matching.
     if cleaned_name in SYNONYM_LOOKUP:
-
         return {
             "canonical_test": SYNONYM_LOOKUP[cleaned_name],
             "confidence": 1.0,
@@ -139,7 +175,7 @@ def match_test_name(test_name, auto_accept_score=90,
             "match_type": "exact",
         }
 
-    # 2. Fuzzy matching
+    # Fuzzy matching.
     choices = list(SYNONYM_LOOKUP.keys())
 
     result = process.extractOne(
@@ -149,33 +185,15 @@ def match_test_name(test_name, auto_accept_score=90,
     )
 
     if result is None:
-
-        return {
-            "canonical_test": None,
-            "confidence": 0.0,
-            "needs_review": True,
-            "match_type": "unknown",
-        }
+        return unknown_result.copy()
 
     matched_synonym, score, _ = result
-
     canonical_name = SYNONYM_LOOKUP[matched_synonym]
 
     confidence = score / 100.0
 
-    # 3. High-confidence match
-    if score >= auto_accept_score:
-
-        return {
-            "canonical_test": canonical_name,
-            "confidence": confidence,
-            "needs_review": False,
-            "match_type": "fuzzy",
-        }
-
-    # 4. Possible match requiring review
+    # Require review for fuzzy matches, even when confidence is high.
     if score >= review_score:
-
         return {
             "canonical_test": canonical_name,
             "confidence": confidence,
@@ -183,7 +201,6 @@ def match_test_name(test_name, auto_accept_score=90,
             "match_type": "fuzzy",
         }
 
-    # 5. Unknown or weak match
     return {
         "canonical_test": None,
         "confidence": confidence,

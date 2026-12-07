@@ -49,6 +49,7 @@ CONVERSION_FACTORS = {
     ("Vitamin D", "nmol/l"): 0.4,
 
     ("TSH", "miu/l"): 1.0,
+    ("TSH", "uiu/ml"): 1.0,
 
     ("Hemoglobin A1c", "%"): 1.0,
 }
@@ -61,7 +62,14 @@ def clean_unit(unit):
         return ""
 
     unit = unit.strip().lower()
-    unit = unit.replace("μ", "u").replace("µ", "u")
+
+    # Normalize micro symbols using Unicode escape sequences.
+    unit = unit.replace("\u00b5", "u")
+    unit = unit.replace("\u03bc", "u")
+
+    # Handle incorrectly encoded micro symbols.
+    unit = unit.replace("î¼", "u").replace("âµ", "u")
+
     unit = unit.replace(" ", "")
 
     return unit

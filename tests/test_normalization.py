@@ -63,3 +63,42 @@ def test_vitamin_d_conversion():
 def test_unknown_unit_requires_review():
     result = normalize_unit("Hemoglobin", 128, "unknown")
     assert result["needs_review"] is True
+
+
+def test_real_pdf_tsh_method():
+    result = match_test_name("Serum TSH (CLIA)")
+    assert result["canonical_test"] == "TSH"
+
+
+def test_real_pdf_creatinine_method():
+    result = match_test_name("SERUM CREATININE (mod.Jaffe)")
+    assert result["canonical_test"] == "Creatinine"
+
+
+def test_real_pdf_total_cholesterol_method():
+    result = match_test_name("TOTAL CHOLESTEROL (CHOD/POD)")
+    assert result["canonical_test"] == "Total Cholesterol"
+
+
+def test_real_pdf_haemoglobin():
+    result = match_test_name("Haemoglobin (Photometric method)")
+    assert result["canonical_test"] == "Hemoglobin"
+
+
+def test_vldl_must_not_match_ldl():
+    result = match_test_name("VLDL - Cholesterol (Calculated)")
+    assert result["canonical_test"] is None
+    assert result["needs_review"] is True
+
+
+def test_postprandial_glucose_must_not_match_fasting():
+    result = match_test_name("Plasma GLUCOSE - PP (Hexokinase)")
+    assert result["canonical_test"] is None
+    assert result["needs_review"] is True
+
+def test_tsh_conversion_from_micro_units():
+    result = normalize_unit("TSH", 2.68, "µIU/mL")
+
+    assert result["canonical_value"] == 2.68
+    assert result["canonical_unit"] == "mIU/L"
+    assert result["needs_review"] is False

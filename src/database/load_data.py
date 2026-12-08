@@ -150,12 +150,12 @@ def _make_measurement(row: dict) -> Measurement:
     )
 
 
-def _get_or_create_patient(conn, name: str) -> int:
+def _get_or_create_patient(conn, name: str, commit: bool = True) -> int:
     #Here we use the patient if it is already saved, otherwise we add the patient
     patient = find_patient(conn, name)
     if patient is not None:
         return patient.patient_id
-    return insert_patient(conn, Patient(display_name=name))
+    return insert_patient(conn, Patient(display_name=name), commit=commit)
 
 
 def _to_dataframe(measurements: list) -> pd.DataFrame:
@@ -274,7 +274,7 @@ def import_all_synthetic_reports(
     with connect(db_path) as conn:
         try:
             with conn:
-                patient_id = _get_or_create_patient(conn, patient_name)
+                patient_id = _get_or_create_patient(conn, patient_name, commit=False)
 
                 for source_file, rows in sorted(grouped.items()):
                     report_date = _date_from_filename(source_file)
@@ -321,7 +321,7 @@ def import_all_synthetic_reports(
                     existing = find_report(conn, patient_id, source_file)
 
                     if existing is not None:
-                        delete_report(conn, existing.report_id)
+                        delete_report(conn, existing.report_id, commit=False)
 
                     report = Report(
                         patient_id=patient_id,
@@ -335,8 +335,9 @@ def import_all_synthetic_reports(
                         is_synthetic=True,
                     )
 
-                    report_id = insert_report(conn, report)
-                    saved = insert_measurements(conn, report_id, measurements)
+                    report_id = insert_report(conn, report, commit=False)
+                    saved = insert_measurements(
+                        conn, report_id, measurements, commit=False)
 
                     summary.append({
                         "source_file": source_file,

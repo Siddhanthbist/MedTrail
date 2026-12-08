@@ -12,7 +12,7 @@ from src.database.report import Report
 #Default file: database/health_reports.db in the project root
 DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "database" / "health_reports.db"
 
-#All 5 tables, created only if they do not exist yet
+#Database tables, created only if they do not exist yet
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS patients (
     patient_id      INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -68,6 +68,124 @@ CREATE TABLE IF NOT EXISTS unit_conversions (
 
 CREATE INDEX IF NOT EXISTS idx_measurements_report ON measurements(report_id);
 CREATE INDEX IF NOT EXISTS idx_measurements_test ON measurements(canonical_test);
+
+-- Stores the original source documents and their traceable details.
+CREATE TABLE IF NOT EXISTS reference_sources (
+    source_id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    organization        TEXT NOT NULL,
+    document_title      TEXT NOT NULL,
+    source_type         TEXT NOT NULL,
+    source_url          TEXT NOT NULL,
+    publication_date    TEXT,
+    version             TEXT,
+    accessed_on         TEXT NOT NULL,
+    notes               TEXT
+);
+
+-- Stores sourced clinical intervals and thresholds.
+CREATE TABLE IF NOT EXISTS reference_ranges (
+    range_id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    source_id           INTEGER NOT NULL
+                        REFERENCES reference_sources(source_id)
+                        ON DELETE RESTRICT,
+
+    canonical_test      TEXT NOT NULL,
+    record_type         TEXT NOT NULL CHECK (
+        record_type IN (
+            'reference_interval',
+            'decision_limit',
+            'critical_threshold',
+            'classification_category'
+        )
+    ),
+
+    interpretation_label TEXT,
+    threshold_operator TEXT CHECK (
+        threshold_operator IS NULL OR
+        threshold_operator IN ('<', '<=', '>', '>=')
+    ),
+
+    specimen_type       TEXT,
+    unit                TEXT NOT NULL,
+
+    ref_low             REAL,
+    ref_high            REAL,
+    low_inclusive       INTEGER NOT NULL DEFAULT 1
+                        CHECK (low_inclusive IN (0, 1)),
+    high_inclusive      INTEGER NOT NULL DEFAULT 1
+                        CHECK (high_inclusive IN (0, 1)),
+
+    age_min             REAL,
+    age_max             REAL,
+    age_unit            TEXT,
+    age_min_unit        TEXT,
+    age_max_unit        TEXT,
+    sex                 TEXT,
+    population          TEXT,
+    method              TEXT,
+
+    verification_status TEXT NOT NULL DEFAULT 'Pending'
+                        CHECK (
+                            verification_status IN (
+                                'Pending',
+                                'Verified',
+                                'Not Applicable',
+                                'Conflicting Evidence',
+                                'Rejected'
+                            )
+                        ),
+
+    verified_by         TEXT,
+    verified_on         TEXT,
+    notes               TEXT,
+
+    CHECK (ref_low IS NOT NULL OR ref_high IS NOT NULL),
+    CHECK (
+        ref_low IS NULL OR ref_high IS NULL OR ref_low <= ref_high
+    ),
+    CHECK (age_min IS NULL OR age_min >= 0),
+    CHECK (age_max IS NULL OR age_max >= 0),
+    CHECK (
+        age_min IS NULL OR age_max IS NULL OR age_min <= age_max
+    )
+);
+
+-- Records verification decisions and changes to reference records.
+CREATE TABLE IF NOT EXISTS reference_range_audit (
+    audit_id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    range_id            INTEGER NOT NULL
+                        REFERENCES reference_ranges(range_id)
+                        ON DELETE RESTRICT,
+
+    action              TEXT NOT NULL CHECK (
+        action IN (
+            'Created',
+            'Verified',
+            'Rejected',
+            'Status Changed',
+            'Updated',
+            'Reviewed'
+        )
+    ),
+
+    previous_status     TEXT,
+    new_status          TEXT,
+    reviewer            TEXT,
+    reason              TEXT,
+    changed_on          TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_reference_test
+    ON reference_ranges(canonical_test);
+
+CREATE INDEX IF NOT EXISTS idx_reference_status
+    ON reference_ranges(verification_status);
+
+CREATE INDEX IF NOT EXISTS idx_reference_source
+    ON reference_ranges(source_id);
+
+CREATE INDEX IF NOT EXISTS idx_reference_audit_range
+    ON reference_range_audit(range_id);
 """
 
 
@@ -86,9 +204,249 @@ def get_connection(db_path=None) -> sqlite3.Connection:
     return conn
 
 
+
+def _migrate_reference_ranges_classification(conn: sqlite3.Connection) -> None:
+    """Migrate reference_ranges for classification categories and separate age units."""
+
+    table = conn.execute("""
+        SELECT sql
+        FROM sqlite_master
+        WHERE type = 'table' AND name = 'reference_ranges'
+    """).fetchone()
+
+    if table is None:
+        return
+
+    existing_columns = {
+        row["name"]
+        for row in conn.execute(
+            "PRAGMA table_info(reference_ranges)"
+        ).fetchall()
+    }
+
+    supports_classification = (
+        "'classification_category'" in table["sql"]
+    )
+
+    has_separate_age_units = (
+        "age_min_unit" in existing_columns
+        and "age_max_unit" in existing_columns
+    )
+
+    # Nothing to migrate if both features are already supported.
+    if supports_classification and has_separate_age_units:
+        return
+
+    conn.commit()
+    conn.execute("PRAGMA foreign_keys = OFF")
+
+    try:
+        conn.execute("BEGIN")
+        conn.execute("DROP TABLE IF EXISTS reference_ranges_new")
+
+        conn.execute("""
+            CREATE TABLE reference_ranges_new (
+                range_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                source_id INTEGER NOT NULL
+                    REFERENCES reference_sources(source_id)
+                    ON DELETE RESTRICT,
+
+                canonical_test TEXT NOT NULL,
+                record_type TEXT NOT NULL CHECK (
+                    record_type IN (
+                        'reference_interval',
+                        'decision_limit',
+                        'critical_threshold',
+                        'classification_category'
+                    )
+                ),
+
+                specimen_type TEXT,
+                unit TEXT NOT NULL,
+                ref_low REAL,
+                ref_high REAL,
+
+                low_inclusive INTEGER NOT NULL DEFAULT 1
+                    CHECK (low_inclusive IN (0, 1)),
+                high_inclusive INTEGER NOT NULL DEFAULT 1
+                    CHECK (high_inclusive IN (0, 1)),
+
+                age_min REAL,
+                age_max REAL,
+                age_unit TEXT,
+                age_min_unit TEXT,
+                age_max_unit TEXT,
+
+                sex TEXT,
+                population TEXT,
+                method TEXT,
+
+                verification_status TEXT NOT NULL DEFAULT 'Pending'
+                    CHECK (
+                        verification_status IN (
+                            'Pending',
+                            'Verified',
+                            'Not Applicable',
+                            'Conflicting Evidence',
+                            'Rejected'
+                        )
+                    ),
+
+                verified_by TEXT,
+                verified_on TEXT,
+                notes TEXT,
+                interpretation_label TEXT,
+
+                threshold_operator TEXT CHECK (
+                    threshold_operator IS NULL OR
+                    threshold_operator IN ('<', '<=', '>', '>=')
+                ),
+
+                CHECK (ref_low IS NOT NULL OR ref_high IS NOT NULL),
+                CHECK (
+                    ref_low IS NULL OR
+                    ref_high IS NULL OR
+                    ref_low <= ref_high
+                ),
+                CHECK (age_min IS NULL OR age_min >= 0),
+                CHECK (age_max IS NULL OR age_max >= 0),
+                CHECK (
+                    age_min IS NULL OR
+                    age_max IS NULL OR
+                    age_min <= age_max
+                )
+            )
+        """)
+
+        conn.execute("""
+            INSERT INTO reference_ranges_new (
+                range_id,
+                source_id,
+                canonical_test,
+                record_type,
+                specimen_type,
+                unit,
+                ref_low,
+                ref_high,
+                low_inclusive,
+                high_inclusive,
+                age_min,
+                age_max,
+                age_unit,
+                age_min_unit,
+                age_max_unit,
+                sex,
+                population,
+                method,
+                verification_status,
+                verified_by,
+                verified_on,
+                notes,
+                interpretation_label,
+                threshold_operator
+            )
+            SELECT
+                range_id,
+                source_id,
+                canonical_test,
+                record_type,
+                specimen_type,
+                unit,
+                ref_low,
+                ref_high,
+                low_inclusive,
+                high_inclusive,
+                age_min,
+                age_max,
+                age_unit,
+                age_unit,
+                age_unit,
+                sex,
+                population,
+                method,
+                verification_status,
+                verified_by,
+                verified_on,
+                notes,
+                interpretation_label,
+                threshold_operator
+            FROM reference_ranges
+        """)
+
+        conn.execute("DROP TABLE reference_ranges")
+
+        conn.execute("""
+            ALTER TABLE reference_ranges_new
+            RENAME TO reference_ranges
+        """)
+
+        conn.execute("""
+            CREATE INDEX idx_reference_test
+            ON reference_ranges(canonical_test)
+        """)
+
+        conn.execute("""
+            CREATE INDEX idx_reference_status
+            ON reference_ranges(verification_status)
+        """)
+
+        conn.execute("""
+            CREATE INDEX idx_reference_source
+            ON reference_ranges(source_id)
+        """)
+
+        violations = conn.execute(
+            "PRAGMA foreign_key_check"
+        ).fetchall()
+
+        if violations:
+            raise sqlite3.IntegrityError(
+                f"Foreign key violations after migration: {violations}"
+            )
+
+        conn.commit()
+
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON")
+
+
+
 def initialize_database(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
+
+    existing_columns = {
+        row["name"]
+        for row in conn.execute(
+            "PRAGMA table_info(reference_ranges)"
+        ).fetchall()
+    }
+
+    if "interpretation_label" not in existing_columns:
+        conn.execute(
+            "ALTER TABLE reference_ranges "
+            "ADD COLUMN interpretation_label TEXT"
+        )
+
+    if "threshold_operator" not in existing_columns:
+        conn.execute("""
+            ALTER TABLE reference_ranges
+            ADD COLUMN threshold_operator TEXT
+            CHECK (
+                threshold_operator IS NULL OR
+                threshold_operator IN ('<', '<=', '>', '>=')
+            )
+        """)
+
     conn.commit()
+
+    _migrate_reference_ranges_classification(conn)
+
+    conn.commit()
+
 
 
 def close_connection(conn: Optional[sqlite3.Connection]) -> None:

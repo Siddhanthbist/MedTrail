@@ -141,18 +141,59 @@ def test_import_with_no_records_saves_nothing(db_file, monkeypatch):
 
 
 #Here if the import fails in the middle, nothing should stay in the database
-@pytest.mark.xfail(strict=True, reason="Known issue: insert_report/insert_measurements commit separately, so a failed import leaves partial data")
 def test_failed_import_leaves_no_partial_records(db_file, monkeypatch):
     real_insert = load_data.insert_measurements
     calls = {"count": 0}
 
-    def failing_insert(conn, report_id, measurements):
+    def failing_insert(conn, report_id, measurements, **kwargs):
         calls["count"] += 1
         if calls["count"] == 3:
             raise RuntimeError("fake failure")
-        return real_insert(conn, report_id, measurements)
+        return real_insert(conn, report_id, measurements, **kwargs)
 
     monkeypatch.setattr(load_data, "insert_measurements", failing_insert)
+
+    with pytest.raises(RuntimeError):
+        import_all_synthetic_reports(db_path=db_file)
+
+    assert count_rows(db_file) == (0, 0)
+
+
+#Here a failed import must not change the data which was already in the database
+def test_failed_import_keeps_existing_data(db_file, monkeypatch):
+    add_demo_report(db_file)
+    import_all_synthetic_reports(db_path=db_file)
+    before = count_rows(db_file)
+
+    real_insert = load_data.insert_measurements
+    calls = {"count": 0}
+
+    def failing_insert(conn, report_id, measurements, **kwargs):
+        calls["count"] += 1
+        if calls["count"] == 5:
+            raise RuntimeError("fake failure")
+        return real_insert(conn, report_id, measurements, **kwargs)
+
+    monkeypatch.setattr(load_data, "insert_measurements", failing_insert)
+
+    with pytest.raises(RuntimeError):
+        import_all_synthetic_reports(db_path=db_file)
+
+    assert count_rows(db_file) == before
+
+
+#Here the failure happens while a report is saved, nothing should stay in the database
+def test_failed_report_insert_leaves_no_partial_records(db_file, monkeypatch):
+    real_insert = load_data.insert_report
+    calls = {"count": 0}
+
+    def failing_insert(conn, report, **kwargs):
+        calls["count"] += 1
+        if calls["count"] == 2:
+            raise RuntimeError("fake failure")
+        return real_insert(conn, report, **kwargs)
+
+    monkeypatch.setattr(load_data, "insert_report", failing_insert)
 
     with pytest.raises(RuntimeError):
         import_all_synthetic_reports(db_path=db_file)

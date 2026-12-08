@@ -8,6 +8,10 @@ DATE_PATTERNS = [
     r"Collection\s*Date\s*[:\-]?\s*(\d{1,2}\s+[A-Za-z]+\s+\d{4})",
     r"Collection\s*Date\s*[:\-]?\s*(\d{4}-\d{2}-\d{2}|\d{2}[/-]\d{2}[/-]\d{4})",
 
+    #Collected is the label used in the synthetic reports
+    r"Collected(?:\s*Date)?\s*[:\-]?\s*(\d{1,2}\s+[A-Za-z]+\s+\d{4})",
+    r"Collected(?:\s*Date)?\s*[:\-]?\s*(\d{4}-\d{2}-\d{2}|\d{2}[/-]\d{2}[/-]\d{4})",
+
     # Reporting Date — fallback
     r"(?:Reporting|Report)\s*Date\s*[:\-]?\s*(\d{1,2}\s+[A-Za-z]+\s+\d{4})",
     r"(?:Reporting|Report)\s*Date\s*[:\-]?\s*(\d{4}-\d{2}-\d{2}|\d{2}[/-]\d{2}[/-]\d{4})",

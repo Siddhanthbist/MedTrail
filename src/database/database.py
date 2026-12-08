@@ -1,6 +1,6 @@
 # SQLite database:It creates tables and saves,reads the data
 import sqlite3
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -107,11 +107,17 @@ def connect(db_path=None):
         close_connection(conn)
 
 
+def _save_changes(conn, commit):
+    #commit=True saves the change right away (normal use)
+    #commit=False leaves it open, so the caller can save or undo many changes together
+    return conn if commit else nullcontext()
+
+
 # For Patients
 
-def insert_patient(conn: sqlite3.Connection, patient: Patient) -> int:
+def insert_patient(conn: sqlite3.Connection, patient: Patient, commit: bool = True) -> int:
     #It saves patient and return the new patient_id
-    with conn:  
+    with _save_changes(conn, commit):  
         cur = conn.execute(
             "INSERT INTO patients (display_name, date_of_birth, sex) VALUES (?, ?, ?)",
             (patient.display_name, patient.date_of_birth, patient.sex),
@@ -139,11 +145,11 @@ def find_patient(conn: sqlite3.Connection, display_name: str,
 
 # ---------- reports ----------
 
-def insert_report(conn: sqlite3.Connection, report: Report) -> int:
+def insert_report(conn: sqlite3.Connection, report: Report, commit: bool = True) -> int:
     #It saves report and return the new report_id
     ingested_at = report.ingested_at or datetime.now().isoformat(timespec="seconds")
     try:
-        with conn:
+        with _save_changes(conn, commit):
             cur = conn.execute(
                 "INSERT INTO reports (patient_id, source_file, lab_name, report_date, "
                 "page_count, is_synthetic, ingested_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -191,7 +197,7 @@ _MEASUREMENT_SELECT = (
 
 
 def insert_measurements(conn: sqlite3.Connection, report_id: int,
-                        measurements: list[Measurement]) -> int:
+                        measurements: list[Measurement], commit: bool = True) -> int:
     #It saves all measurements of one report, all or nothing
     columns = [c for c in DB_COLUMNS if c != "measurement_id"]
     sql = (f"INSERT INTO measurements ({', '.join(columns)}) "
@@ -202,7 +208,7 @@ def insert_measurements(conn: sqlite3.Connection, report_id: int,
         row["report_id"] = report_id
         row["needs_review"] = int(row["needs_review"])
         rows.append(row)
-    with conn:
+    with _save_changes(conn, commit):
         conn.executemany(sql, rows)
     return len(rows)
 
@@ -266,6 +272,6 @@ def get_unit_conversion(conn: sqlite3.Connection, canonical_test: str,
     ).fetchone()
 
 
-def delete_report(conn: sqlite3.Connection, report_id: int) -> None:
-    with conn:
+def delete_report(conn: sqlite3.Connection, report_id: int, commit: bool = True) -> None:
+    with _save_changes(conn, commit):
         conn.execute("DELETE FROM reports WHERE report_id = ?", (report_id,))

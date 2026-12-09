@@ -31,15 +31,15 @@ def parse_reference_range(text: Optional[str]) -> ReferenceRange:
     text = text.replace("\u2013", "-").replace("\u2014", "-")
     text = text.replace(" ", "")
 
-    number = r"[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)"
+    number = r"[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)"
 
-    # Closed interval: 0.6-1.1 or 0,6-1,1
+    # Closed interval: 0.6-1.1 or 150,000-200,000
     match = re.fullmatch(
         rf"({number})-({number})", text
     )
     if match:
         low, high = (
-            float(value.replace(",", "."))
+            float(value.replace(",", ""))
             for value in match.groups()
         )
 
@@ -51,11 +51,11 @@ def parse_reference_range(text: Optional[str]) -> ReferenceRange:
 
         return ReferenceRange(low, high, True, True)
 
-    # Upper boundary: <50, <=50, <0,5
+    # Upper boundary: <50, <=50, <0.5
     match = re.fullmatch(rf"(<=|<|≤)({number})", text)
     if match:
         operator, value = match.groups()
-        value = float(value.replace(",", "."))
+        value = float(value.replace(",", ""))
 
         if not math.isfinite(value):
             return ReferenceRange(None, None, False, False, False)
@@ -64,11 +64,11 @@ def parse_reference_range(text: Optional[str]) -> ReferenceRange:
             None, value, False, operator in ("<=", "≤")
         )
 
-    # Lower boundary: >40, >=40, >0,5
+    # Lower boundary: >40, >=40, >0.5
     match = re.fullmatch(rf"(>=|>|≥)({number})", text)
     if match:
         operator, value = match.groups()
-        value = float(value.replace(",", "."))
+        value = float(value.replace(",", ""))
 
         if not math.isfinite(value):
             return ReferenceRange(None, None, False, False, False)

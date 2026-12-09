@@ -493,6 +493,7 @@ def test_initialize_database_migrates_legacy_reference_schema(tmp_path):
 
     finally:
         conn.close()
+
 def test_get_reference_ranges_defaults_to_verified_only(conn, source_id):
     pending_id = add_reference_range(
         conn,
@@ -554,36 +555,47 @@ def test_get_reference_ranges_defaults_to_verified_only(conn, source_id):
     ("value", "expected_low", "expected_high"),
     [
         ("0.6-1.1", 0.6, 1.1),
-        ("0,6-1,1", 0.6, 1.1),
+        ("150,000-200,000", 150000.0, 200000.0),
         ("-2.5--1.5", -2.5, -1.5),
-        ("<0,5", None, 0.5),
+        ("<0.5", None, 0.5),
         ("<=0.5", None, 0.5),
-        (">0,5", 0.5, None),
+        (">0.5", 0.5, None),
         (">=0.5", 0.5, None),
     ],
 )
+
 def test_parse_reference_range_decimal_formats(
     value, expected_low, expected_high
 ):
     result = parse_reference_range(value)
 
+    assert result.valid is True
     assert result.low == expected_low
     assert result.high == expected_high
 
 
 def test_parse_reference_range_rejects_invalid_or_reversed_ranges():
-    assert parse_reference_range("1.1-0.6").low is None
-    assert parse_reference_range("invalid").low is None
-    assert parse_reference_range(None).low is None
+    invalid_values = [
+        "1.1-0.6",
+        "invalid",
+        None,
+        "0,6-1,1",
+        "<0,5",
+        ">0,5",
+    ]
+
+    for value in invalid_values:
+        assert parse_reference_range(value).valid is False
+
 
 @pytest.mark.parametrize(
     ("operator", "ref_low", "ref_high"),
     [
         ("<", None, 50),
         ("<=", None, 50),
-        ("≤", None, 50),
         (">", 40, None),
         (">=", 40, None),
+        ("≤", None, 50),
         ("≥", 40, None),
     ],
 )
@@ -603,14 +615,15 @@ def test_threshold_operator_accepts_matching_boundary(
 
     assert range_id is not None
 
-
 @pytest.mark.parametrize(
     ("operator", "ref_low", "ref_high"),
     [
         ("<", 40, None),
         ("<", 40, 50),
+        ("<=", 40, None),
         (">", None, 50),
         (">", 40, 50),
+        (">=", None, 50),
     ],
 )
 def test_threshold_operator_rejects_mismatched_boundary(
@@ -627,6 +640,7 @@ def test_threshold_operator_rejects_mismatched_boundary(
             ref_low=ref_low,
             ref_high=ref_high,
         )
+
 
 
 def test_failed_migration_rolls_back_and_restores_foreign_keys(tmp_path):

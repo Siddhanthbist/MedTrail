@@ -21,8 +21,7 @@ VALID_RECORD_TYPES = {
     "classification_category",
 }
 
-VALID_THRESHOLD_OPERATORS = {"<", "<=", ">", ">="}
-
+VALID_THRESHOLD_OPERATORS = {"<", "<=", ">", ">=", "≤", "≥"}
 
 def add_reference_source(
     conn: sqlite3.Connection,
@@ -134,6 +133,18 @@ def add_reference_range(
                 f"{record_type} requires a threshold operator."
             )
 
+    if threshold_operator in {"<", "<=", "≤"}:
+        if ref_high is None or ref_low is not None:
+            raise ValueError(
+                "Upper-bound thresholds require ref_high only."
+            )
+
+    elif threshold_operator in {">", ">=", "≥"}:
+        if ref_low is None or ref_high is not None:
+            raise ValueError(
+                "Lower-bound thresholds require ref_low only."
+            )
+
     if record_type == "classification_category":
         if not interpretation_label:
             raise ValueError("Classification categories require an interpretation label.")
@@ -218,7 +229,7 @@ def add_reference_range(
 def get_reference_ranges(
     conn: sqlite3.Connection,
     canonical_test: Optional[str] = None,
-    verified_only: bool = False,
+    verified_only: bool = True,
 ) -> list[sqlite3.Row]:
     """Retrieve reference records, optionally filtering by test."""
 

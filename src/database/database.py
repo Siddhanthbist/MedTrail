@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS reference_ranges (
     interpretation_label TEXT,
     threshold_operator TEXT CHECK (
         threshold_operator IS NULL OR
-        threshold_operator IN ('<', '<=', '>', '>=')
+        threshold_operator IN ('<', '<=', '>', '>=', '≤', '≥')
     ),
 
     specimen_type       TEXT,
@@ -206,7 +206,7 @@ def get_connection(db_path=None) -> sqlite3.Connection:
 
 
 def _migrate_reference_ranges_classification(conn: sqlite3.Connection) -> None:
-    """Migrate reference_ranges for classification categories and separate age units."""
+    """Migrate reference_ranges for classification, age units, and Unicode thresholds."""
 
     table = conn.execute("""
         SELECT sql
@@ -228,13 +228,24 @@ def _migrate_reference_ranges_classification(conn: sqlite3.Connection) -> None:
         "'classification_category'" in table["sql"]
     )
 
+    supports_unicode_thresholds = (
+        "'\u2264'" in table["sql"]
+        and "'\u2265'" in table["sql"]
+    )
+
     has_separate_age_units = (
         "age_min_unit" in existing_columns
         and "age_max_unit" in existing_columns
     )
+    age_min_unit_expr = (
+        "age_min_unit" if "age_min_unit" in existing_columns else "age_unit"
+    )
+    age_max_unit_expr = (
+        "age_max_unit" if "age_max_unit" in existing_columns else "age_unit"
+    )
 
     # Nothing to migrate if both features are already supported.
-    if supports_classification and has_separate_age_units:
+    if (supports_classification and has_separate_age_units and supports_unicode_thresholds):
         return
 
     conn.commit()
@@ -299,7 +310,7 @@ def _migrate_reference_ranges_classification(conn: sqlite3.Connection) -> None:
 
                 threshold_operator TEXT CHECK (
                     threshold_operator IS NULL OR
-                    threshold_operator IN ('<', '<=', '>', '>=')
+                    threshold_operator IN ('<', '<=', '>', '>=', '≤', '≥')
                 ),
 
                 CHECK (ref_low IS NOT NULL OR ref_high IS NOT NULL),
@@ -318,7 +329,7 @@ def _migrate_reference_ranges_classification(conn: sqlite3.Connection) -> None:
             )
         """)
 
-        conn.execute("""
+        conn.execute(f"""
             INSERT INTO reference_ranges_new (
                 range_id,
                 source_id,
@@ -359,8 +370,8 @@ def _migrate_reference_ranges_classification(conn: sqlite3.Connection) -> None:
                 age_min,
                 age_max,
                 age_unit,
-                age_unit,
-                age_unit,
+                {age_min_unit_expr},
+                {age_max_unit_expr},
                 sex,
                 population,
                 method,
@@ -396,7 +407,7 @@ def _migrate_reference_ranges_classification(conn: sqlite3.Connection) -> None:
         """)
 
         violations = conn.execute(
-            "PRAGMA foreign_key_check"
+            "PRAGMA foreign_key_check(reference_ranges)"
         ).fetchall()
 
         if violations:
@@ -437,7 +448,7 @@ def initialize_database(conn: sqlite3.Connection) -> None:
             ADD COLUMN threshold_operator TEXT
             CHECK (
                 threshold_operator IS NULL OR
-                threshold_operator IN ('<', '<=', '>', '>=')
+                threshold_operator IN ('<', '<=', '>', '>=', '≤', '≥')
             )
         """)
 

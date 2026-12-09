@@ -20,6 +20,7 @@ class ReferenceRange:
     valid: bool = True
 
 
+
 def parse_reference_range(text: Optional[str]) -> ReferenceRange:
     """Parse numeric laboratory reference ranges."""
 
@@ -28,16 +29,19 @@ def parse_reference_range(text: Optional[str]) -> ReferenceRange:
 
     text = str(text).strip()
     text = text.replace("\u2013", "-").replace("\u2014", "-")
-    text = text.replace(",", "").replace(" ", "")
+    text = text.replace(" ", "")
 
-    number = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)"
+    number = r"[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)"
 
-    # Closed interval: 0.6-1.1
+    # Closed interval: 0.6-1.1 or 0,6-1,1
     match = re.fullmatch(
         rf"({number})-({number})", text
     )
     if match:
-        low, high = map(float, match.groups())
+        low, high = (
+            float(value.replace(",", "."))
+            for value in match.groups()
+        )
 
         if not all(math.isfinite(x) for x in (low, high)):
             return ReferenceRange(None, None, False, False, False)
@@ -47,11 +51,11 @@ def parse_reference_range(text: Optional[str]) -> ReferenceRange:
 
         return ReferenceRange(low, high, True, True)
 
-    # Upper boundary: <50 or <=50
+    # Upper boundary: <50, <=50, <0,5
     match = re.fullmatch(rf"(<=|<|≤)({number})", text)
     if match:
         operator, value = match.groups()
-        value = float(value)
+        value = float(value.replace(",", "."))
 
         if not math.isfinite(value):
             return ReferenceRange(None, None, False, False, False)
@@ -60,11 +64,11 @@ def parse_reference_range(text: Optional[str]) -> ReferenceRange:
             None, value, False, operator in ("<=", "≤")
         )
 
-    # Lower boundary: >40 or >=40
+    # Lower boundary: >40, >=40, >0,5
     match = re.fullmatch(rf"(>=|>|≥)({number})", text)
     if match:
         operator, value = match.groups()
-        value = float(value)
+        value = float(value.replace(",", "."))
 
         if not math.isfinite(value):
             return ReferenceRange(None, None, False, False, False)

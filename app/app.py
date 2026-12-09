@@ -426,16 +426,16 @@ elif page == "Upload Reports":
 
                 # PDF DIAGNOSTICS
 
-                pdf_document = fitz.open(temp_path)
+                with fitz.open(temp_path) as pdf_document:
 
-                page_count = len(pdf_document)
+                    page_count = len(pdf_document)
 
-                total_text = ""
+                    total_text = ""
 
-                for page in pdf_document:
-                    total_text += page.get_text()
+                    for page in pdf_document:
+                        total_text += page.get_text()
 
-                text_length = len(total_text.strip())
+                    text_length = len(total_text.strip())
 
                 # EXTRACT REPORT DATE FROM PDF TEXT
 

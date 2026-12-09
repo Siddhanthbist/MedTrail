@@ -1,81 +1,105 @@
 # MedTrail – Your Health Measurements as a Trail Through the Years
 
-MedTrail is a Python application that extracts health measurements from historical laboratory reports in PDF format, standardizes test names and units, stores the results in a SQLite database, and visualizes changes in measurements over time.
+MedTrail is a Python-based health report analytics application that extracts measurements from historical laboratory reports in PDF format, standardizes test names and units, stores the results in a SQLite database, and visualizes changes in health measurements over time.
 
-Different laboratories may use different names and units for the same medical test. MedTrail uses test-name matching and unit normalization to bring these measurements together while preserving the original values and source information.
+Different laboratories may use different names, formats, and units for the same medical test. MedTrail addresses this challenge through test-name matching and unit normalization while preserving the original extracted values and their source information.
 
 **Team:** Siddhanth Harish Bist, Aryan Sadanand Sawant
 **Repository:** https://github.com/Siddhanthbist/MedTrail
 
+---
+
+## Project Overview
+
+MedTrail transforms historical laboratory reports into structured, searchable, and analyzable health measurement records.
+
+The application provides a centralized way to review laboratory measurements, identify uncertain extractions, compare results across different reports, and understand changes in measurements over time.
+
 ## Workflow
 
-Upload PDF → Extract measurements → Normalize test names and units → Store in SQLite → Review uncertain measurements → Analyze historical trends → Export data
+PDF Upload → Measurement Extraction → Test Name Matching → Unit Normalization → SQLite Storage → Manual Review → Historical Trend Analysis → Data Export
 
-## Current Project Status
+## Key Features
 
-### Completed Features
-
-**1. PDF Extraction and Normalization**
+### 1. PDF Extraction and Normalization
 
 - Extracts measurements from laboratory PDF reports.
-- Supports three different synthetic laboratory report layouts.
+- Supports multiple laboratory report layouts.
 - Identifies test names, values, units, reference ranges, and flags.
 - Uses RapidFuzz for test-name matching.
 - Converts supported units into standardized units.
-- Assigns confidence scores and review flags to uncertain matches.
+- Assigns confidence scores to uncertain matches.
+- Flags measurements that require manual verification.
+- Preserves original extracted values and source information.
 
-**2. Streamlit Application**
+### 2. Streamlit Application
 
-- Dashboard with report and measurement statistics.
-- Upload Reports page for uploading and processing PDF files.
-- Measurements page for viewing extracted and standardized records.
-- Health Trends page for visualizing historical measurements.
-- Review page for manually approving or correcting uncertain measurements.
-- Export Data page for downloading CSV and Excel files.
+MedTrail provides six main application sections:
 
-**3. Database Integration**
+- **Dashboard:** Displays report statistics, measurement summaries, and recent records.
+- **Upload Reports:** Allows users to upload and process laboratory PDF reports.
+- **Measurements:** Displays extracted and standardized measurement records.
+- **Health Trends:** Visualizes historical measurement changes using interactive charts.
+- **Review:** Provides a queue for approving or correcting uncertain measurements.
+- **Export Data:** Allows users to download measurement information in CSV and Excel formats.
 
-- SQLite database with five tables:
-  - `patients`
-  - `reports`
-  - `measurements`
-  - `test_synonyms`
-  - `unit_conversions`
+### 3. Database Integration
+
+MedTrail uses SQLite and SQLAlchemy for persistent data storage.
+
+The database includes five core tables:
+
+| Table              | Purpose                                        |
+| ------------------ | ---------------------------------------------- |
+| `patients`         | Stores patient information                     |
+| `reports`          | Stores laboratory report metadata              |
+| `measurements`     | Stores extracted and standardized measurements |
+| `test_synonyms`    | Maps alternative test names                    |
+| `unit_conversions` | Stores supported unit conversions              |
+
+Additional database features:
+
 - Patient, Report, and Measurement models.
 - Database-backed report and measurement loading.
 - Duplicate report detection.
-- Foreign-key constraints and parameterized queries.
-- Original PDF values are stored separately from standardized values.
+- Foreign-key constraints.
+- Parameterized database queries.
+- Separate storage of original and standardized measurement values.
 
-**4. Manual Review**
+### 4. Manual Review
 
-- Automatically identifies measurements that require verification.
-- Displays pending measurements in a review queue.
+- Automatically identifies uncertain measurements.
+- Displays pending records in a review queue.
 - Allows users to approve or correct standardized measurements.
 - Preserves original extracted values when corrections are made.
+- Maintains review information for corrected records.
 
-**5. Data Export**
+### 5. Data Export
 
-- CSV export containing all measurement records.
-- Excel export containing three worksheets:
-  - Measurements
-  - Summary
-  - Needs review
-- Includes both raw and standardized measurement information.
-- Includes basic spreadsheet formula-injection protection.
+MedTrail supports two export formats:
 
-**6. Testing**
+**CSV Export**
 
-- 100 automated tests passed using `python -m pytest -v`.
-- Tests cover extraction, normalization, database operations, data loading, analytics, review functionality, and exports.
+- Includes measurement records.
+- Contains original and standardized measurement information.
 
-### Currently Planned Improvements
+**Excel Export**
 
-- Expand the synthetic laboratory dataset with additional reports and measurement records.
-- Improve validation of extraction results against ground-truth data.
-- Improve report-date extraction and metadata handling.
-- Add OCR support for scanned laboratory reports (future enhancement).
-- Complete final end-to-end testing and documentation.
+The Excel workbook contains three worksheets:
+
+1. Measurements
+2. Summary
+3. Needs review
+
+The export functionality also includes basic spreadsheet formula-injection protection.
+
+### 6. Reference Library and Extraction Integration
+
+The application includes integrated reference library and PDF extraction components.
+
+These support the management of reference information associated with health measurements and the extraction workflow.
+
+---
 
 ## Project Structure
 
@@ -121,6 +145,9 @@ MedTrail/
 ├── database/
 │   └── health_reports.db
 │
+├── docs/
+│   └── screenshots/
+│
 ├── tests/
 │   ├── test_analytics.py
 │   ├── test_database.py
@@ -135,20 +162,24 @@ MedTrail/
 └── README.md
 ```
 
-The database file is generated automatically and should not be committed to GitHub. Private medical reports must also remain excluded from version control.
+_Note: The structure above highlights the main application modules. Refer to the repository for the complete current file structure._
 
-## Setup
+The SQLite database is generated locally and should not be committed to GitHub. Private medical reports must also remain excluded from version control.
+
+---
+
+## Installation and Setup
 
 **Requirements:** Python 3.10 or newer.
 
-Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Siddhanthbist/MedTrail.git
 cd MedTrail
 ```
 
-Create a virtual environment:
+### 2. Create a virtual environment
 
 **Windows PowerShell**
 
@@ -164,21 +195,23 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Install dependencies:
+### 3. Install dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
+---
+
 ## Running the Application
 
-Run the following command from the project root with the virtual environment activated:
+From the project root, with the virtual environment activated, execute:
 
 ```bash
 python -m streamlit run app/app.py
 ```
 
-The application will open in your browser at:
+The application will open in your browser:
 
 ```text
 http://localhost:8501
@@ -186,27 +219,33 @@ http://localhost:8501
 
 To stop the application, press `Ctrl+C` in the terminal.
 
+---
+
 ## Using MedTrail
 
-1. Open the **Upload Reports** page.
+1. Open the Upload Reports page.
 2. Upload one or more laboratory PDF reports.
-3. Click **Process Reports**.
-4. View extracted measurements in the **Measurements** page.
-5. Explore historical measurement charts in **Health Trends**.
-6. Open **Review** to verify uncertain measurements.
-7. Use **Export Data** to download CSV or Excel files.
+3. Click Process Reports.
+4. View extracted and standardized measurements.
+5. Explore historical charts in Health Trends.
+6. Open Review to verify uncertain measurements.
+7. Export records using the Export Data page.
 
-The Excel export includes separate worksheets for measurements, summaries, and records requiring review.
+The Excel export provides separate worksheets for measurements, summaries, and records requiring review.
 
-## Running Tests
+---
 
-Run the complete test suite:
+## Testing and Validation
+
+MedTrail includes automated tests covering the main application components.
+
+### Running the complete test suite
 
 ```bash
 python -m pytest -v
 ```
 
-Run an individual test module:
+### Running individual test modules
 
 ```bash
 python -m pytest tests/test_database.py -v
@@ -216,13 +255,29 @@ python -m pytest tests/test_review.py -v
 python -m pytest tests/test_export.py -v
 ```
 
-The current project test suite contains 100 tests, all of which passed in the latest recorded test run.
+### Latest Test Results
+
+**207 automated tests passed.**
+
+The test suite covers:
+
+- PDF extraction
+- Test-name matching
+- Unit normalization
+- Database operations
+- Data loading
+- Model validation
+- Historical analytics
+- Manual review functionality
+- CSV and Excel exports
+
+The PDF upload workflow was also manually verified in the Streamlit application, including temporary-file handling on Windows.
+
+---
 
 ## Database
 
-MedTrail uses SQLite to store patient information, reports, measurements, synonyms, and unit conversions.
-
-The default database location is:
+The default SQLite database location is:
 
 ```text
 database/health_reports.db
@@ -230,59 +285,97 @@ database/health_reports.db
 
 The database is initialized automatically when required.
 
-Important database features:
+Important database characteristics:
 
-- Original extracted values and standardized values are stored separately.
+- Original and standardized values are stored separately.
 - Foreign-key relationships maintain data consistency.
-- Duplicate reports are prevented for the same patient.
-- Queries use parameterized statements.
+- Duplicate reports are detected.
+- Parameterized queries are used for database operations.
 - Measurements can be retrieved by patient and standardized test name.
+
+The database is generated locally and is not included in the public repository.
+
+---
 
 ## Synthetic Data and Validation
 
 The initial synthetic dataset contains three fictional laboratory reports:
 
-- Lab A – March 15, 2021
-- Lab B – June 2, 2023
-- Lab C – February 20, 2025
+| Report | Date              |
+| ------ | ----------------- |
+| Lab A  | March 15, 2021    |
+| Lab B  | June 2, 2023      |
+| Lab C  | February 20, 2025 |
 
-These reports contain 28 measurement records and use different laboratory layouts, test names, and units.
+These reports contain 28 measurement records and represent different laboratory layouts, test names, and measurement units.
 
-A ground-truth CSV is used to validate the extraction and normalization results.
+A ground-truth CSV is used to validate extracted and normalized measurement records.
 
-Additional synthetic reports are planned to expand the dataset and improve testing of historical trends, unknown test detection, and manual review.
+Synthetic reports use fictional patient information and fictional laboratory data.
 
-All synthetic reports use fictional patient information and fictional laboratory data.
+Additional synthetic reports can be introduced to expand testing coverage for historical trends, unknown test detection, and manual review.
+
+---
 
 ## Data Privacy
+
+MedTrail is designed to keep sensitive laboratory information separate from public demonstration data.
 
 - Real laboratory reports used during development are private.
 - Private reports are stored locally and excluded from Git.
 - Synthetic reports are used for demonstrations and testing.
-- The SQLite database is generated locally and is not committed to the repository.
-- No real patient information should be included in the public project repository.
+- The SQLite database is generated locally and excluded from version control.
+- No real patient information should be included in the public repository.
+
+---
 
 ## Technologies Used
 
-- Python
-- Streamlit
-- PyMuPDF
-- pdfplumber
-- pandas
-- NumPy
-- RapidFuzz
-- SQLite
-- SQLAlchemy
-- Plotly
-- OpenPyXL
-- ReportLab
-- pytest
+| Category             | Technologies        |
+| -------------------- | ------------------- |
+| Programming Language | Python              |
+| Web Application      | Streamlit           |
+| PDF Processing       | PyMuPDF, pdfplumber |
+| Data Processing      | pandas, NumPy       |
+| Name Matching        | RapidFuzz           |
+| Database             | SQLite, SQLAlchemy  |
+| Visualization        | Plotly              |
+| Excel Export         | OpenPyXL            |
+| PDF Utilities        | ReportLab           |
+| Testing              | pytest              |
+
+---
+
+## Limitations
+
+- Extraction accuracy depends on the structure and quality of the input PDF.
+- Current extraction support focuses on supported laboratory report layouts.
+- Unit conversion is limited to configured conversions.
+- Uncertain test-name matches may require manual verification.
+- Scanned PDFs requiring OCR are not yet fully supported.
+- The initial synthetic dataset is relatively small and does not represent the full variety of laboratory reports.
+
+MedTrail is an academic software project and is not intended to diagnose medical conditions or replace professional medical advice.
+
+---
 
 ## Future Improvements
 
-- Support additional laboratory PDF formats.
+- Expand support for additional laboratory PDF formats.
 - Improve extraction accuracy for complex tables.
-- Add OCR for scanned reports.
-- Expand historical datasets for better trend visualization.
-- Improve validation using larger synthetic datasets.
-- Add further analytics and reporting features.
+- Introduce OCR for scanned laboratory reports.
+- Expand the synthetic dataset.
+- Improve validation using larger ground-truth datasets.
+- Enhance report-date extraction and metadata handling.
+- Introduce additional historical analytics and reporting capabilities.
+
+---
+
+## Team
+
+**Siddhanth Harish Bist**
+**Aryan Sadanand Sawant**
+
+Repository: https://github.com/Siddhanthbist/MedTrail
+
+MedTrail – Your Health Measurements as a Trail Through the Years.

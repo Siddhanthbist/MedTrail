@@ -252,7 +252,7 @@ if page == "Dashboard":
             display_df["Report Flag"] = (
                 display_df["Report Flag"]
                 .fillna("")
-                .replace("", "â€”")
+                .replace("", "-")
             )
 
         if "Review Status" in display_df.columns:

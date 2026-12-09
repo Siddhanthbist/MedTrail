@@ -248,11 +248,17 @@ def _migrate_reference_ranges_classification(conn: sqlite3.Connection) -> None:
     if (supports_classification and has_separate_age_units and supports_unicode_thresholds):
         return
 
+    original_foreign_keys = conn.execute(
+        "PRAGMA foreign_keys"
+    ).fetchone()[0]
+
     conn.commit()
-    conn.execute("PRAGMA foreign_keys = OFF")
+
+    if original_foreign_keys:
+        conn.execute("PRAGMA foreign_keys = OFF")
 
     try:
-        conn.execute("BEGIN")
+        conn.execute("BEGIN IMMEDIATE")
         conn.execute("DROP TABLE IF EXISTS reference_ranges_new")
 
         conn.execute("""
@@ -384,6 +390,20 @@ def _migrate_reference_ranges_classification(conn: sqlite3.Connection) -> None:
             FROM reference_ranges
         """)
 
+        old_count = conn.execute(
+            "SELECT COUNT(*) FROM reference_ranges"
+        ).fetchone()[0]
+
+        new_count = conn.execute(
+            "SELECT COUNT(*) FROM reference_ranges_new"
+        ).fetchone()[0]
+
+        if old_count != new_count:
+            raise sqlite3.IntegrityError(
+                f"Reference range row count changed during migration: "
+                f"{old_count} -> {new_count}"
+            )
+
         conn.execute("DROP TABLE reference_ranges")
 
         conn.execute("""
@@ -406,14 +426,16 @@ def _migrate_reference_ranges_classification(conn: sqlite3.Connection) -> None:
             ON reference_ranges(source_id)
         """)
 
-        violations = conn.execute(
-            "PRAGMA foreign_key_check(reference_ranges)"
-        ).fetchall()
+        for table_name in ("reference_ranges", "reference_range_audit"):
+            violations = conn.execute(
+                f"PRAGMA foreign_key_check({table_name})"
+            ).fetchall()
 
-        if violations:
-            raise sqlite3.IntegrityError(
-                f"Foreign key violations after migration: {violations}"
-            )
+            if violations:
+                raise sqlite3.IntegrityError(
+                    f"Foreign key violations in {table_name} after migration: "
+                    f"{violations}"
+                )
 
         conn.commit()
 
@@ -422,7 +444,9 @@ def _migrate_reference_ranges_classification(conn: sqlite3.Connection) -> None:
         raise
 
     finally:
-        conn.execute("PRAGMA foreign_keys = ON")
+        conn.execute(
+            f"PRAGMA foreign_keys = {original_foreign_keys}"
+        )
 
 
 

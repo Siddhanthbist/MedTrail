@@ -323,7 +323,14 @@ def test_migration_preserves_separate_age_units_and_audit_records(tmp_path):
 
         conn.commit()
 
+        # Verify that migration preserves the original OFF setting.
+        conn.execute("PRAGMA foreign_keys = OFF")
+
         _migrate_reference_ranges_classification(conn)
+
+        assert conn.execute(
+            "PRAGMA foreign_keys"
+        ).fetchone()[0] == 0
 
         range_row = conn.execute(
             "SELECT * FROM reference_ranges WHERE range_id = 42"
